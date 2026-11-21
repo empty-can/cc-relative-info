@@ -73,7 +73,7 @@ mdo() { # $1=足場 $2=クローン名 以降=bash のコード（メンテナ�
 hdr() { echo; echo "################ $*"; }
 want() { case " ${SCENES[*]} " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 
-ALL=(s01 s02 s03 s06 s07 s08 s09 s09d s10 s11 s12 s12v s13 s14 s15 s16 s17 s18 s19 s20 m01 m02 m03 m04)
+ALL=(s01 s02 s03 s06 s07 s08 s09 s09d s10 s11 s12 s12v s13 s14 s15 s16 s17 s18 s19 s20 m01 m02 m03 m04 m04d)
 SCENES=("$@"); [ ${#SCENES[@]} -gt 0 ] || SCENES=("${ALL[@]}")
 echo "######## maintain-scenes.sh $(date '+%Y-%m-%d %H:%M:%S %z') ／ $(git --version) ／ bash $BASH_VERSION ／ VERIF_ROOT=$VERIF_ROOT"
 
@@ -373,9 +373,27 @@ if want m03; then
   lstate sc-m03b fresh
   ( verif_enter_repo "$VERIF_ROOT/sc-m03b/fresh"; git rebase --abort 2>/dev/null; true )
 fi
+m04_has() { # $1=足場 → origin の子に、土台の追記と main の追記（PR #9）が入ったか
+  local w="$VERIF_ROOT/$1/shared.git" b
+  for b in java/design java/ut; do
+    echo "    origin $b: 土台の追記 $(MSYS2_ARG_CONV_EXCL='*' git -C "$w" show "$b:rules/java.md" | grep -c 'メンテナーの push') 件 ／ main の追記（PR #9）$(MSYS2_ARG_CONV_EXCL='*' git -C "$w" show "$b:CLAUDE.md" | grep -c 'PR #9') 件"
+  done
+}
 if want m04; then
-  hdr "M04 java/base と main の両方が進んでいる（中間ブランチの手順だけを実行してしまう）"
+  hdr "M04 java/base と main の両方が進んでいる → 中間ブランチの手順 → 続けて定常手順"
   mid_prep sc-m04; xdo sc-m04 pr3 'echo "main 追記（PR #9）" >> CLAUDE.md && git commit -qam "main: PR #9" && git push -q origin main'
-  runp "M04 maintain-middle.sh" sc-m04 m maintain-middle.sh 'y\n'
+  runp "M04 maintain-middle.sh" sc-m04 m maintain-middle.sh 'y\n'; m04_has sc-m04
+  runp "M04 続けて maintain-steady.sh" sc-m04 m maintain-steady.sh 'y\n'; ostate sc-m04; m04_has sc-m04
+fi
+if want m04d; then
+  hdr "M04d 同じ状態で、先に定常手順を実行する → ③ で止まる → そのまま中間ブランチの手順 → 手元のブランチを捨てる → 中間ブランチの手順 → 定常手順"
+  mid_prep sc-m04d; xdo sc-m04d pr3 'echo "main 追記（PR #9）" >> CLAUDE.md && git commit -qam "main: PR #9" && git push -q origin main'
+  runp "M04d maintain-steady.sh（先に）" sc-m04d m maintain-steady.sh 'y\n'
+  echo "    中断の後の HEAD: $(git -C "$VERIF_ROOT/sc-m04d/m" rev-parse --abbrev-ref HEAD)"
+  runp "M04d そのまま maintain-middle.sh" sc-m04d m maintain-middle.sh 'y\n'
+  mdo sc-m04d m 'git switch -q --detach && for b in java/base java/design java/ut python/base python/coding; do git branch -q -f "$b" "origin/$b" || exit 1; done'
+  echo "    （対処: git switch --detach の後、BRANCHES の各ブランチを git branch -f で origin の値に戻す）"
+  runp "M04d 捨てた後に maintain-middle.sh" sc-m04d m maintain-middle.sh 'y\n'
+  runp "M04d 続けて maintain-steady.sh" sc-m04d m maintain-steady.sh 'y\n'; ostate sc-m04d; m04_has sc-m04d
 fi
 echo; echo "######## 終了 ########"

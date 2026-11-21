@@ -64,8 +64,8 @@ stream-json そのものには、文脈に足したものの記録は出ない�
 単独で実行できるのは次のスクリプトである（足場は自分で作る）。
 
 - `switch-fail.sh`・`ffonly-test.sh`・`nestclone-localfile.sh`・`nestclone-trust-noninteractive.sh`・`nestclone-localsettings.sh`（足場は `$VERIF_ROOT/nclocal`・`nclocal-track`）・`maintain-move-asset.sh`
-- `maintain-scenes.sh`・`maintain-controls.sh`（どちらも場面ごとに `maintain-setup.sh` を呼んで、別の名前の足場を作る）
-- `launcher-states.sh`（足場は `$VERIF_ROOT/launcher-<シェル>-bom<0|1>`）・`migrate-submodule.sh`（足場は `$VERIF_ROOT/migrate`）・`migrate-local-edit.sh`（足場は `$VERIF_ROOT/migrate-local-edit`）
+- `maintain-scenes.sh`・`maintain-controls.sh`・`maintain-remedy.sh`（どれも場面ごとに `maintain-setup.sh` を呼んで、別の名前の足場を作る）
+- `launcher-states.sh`（足場は `$VERIF_ROOT/launcher-<シェル>-bom<0|1>`）・`launcher-remedy.sh`（足場は `$VERIF_ROOT/lremedy-<シェル>`）・`migrate-submodule.sh`（足場は `$VERIF_ROOT/migrate`）・`migrate-local-edit.sh`（足場は `$VERIF_ROOT/migrate-local-edit`）
 
 残りは、**足場を作るスクリプトを先に実行する**。
 
@@ -108,11 +108,13 @@ stream-json そのものには、文脈に足したものの記録は出ない�
 | `launcher-example.ps1` | 本紙 §5-6 のランチャー最小例と同じもの（UTF-8・BOM なし・LF で置いてある） | §5-6 |
 | `launcher-example-check.ps1` | ランチャー例に、`switch` の前に「指定のブランチが共有リポにあるか（大文字小文字も区別して）と、手元の旧い名前と衝突しないか」を確かめる検査（3-a'）を足した版。本紙 §5-6 の選択肢 | §5-6 |
 | `launcher-states.sh [出どころ]` | ランチャー例を、`$SharedUrl` と末尾の `claude @ClaudeArgs` の 2 行だけ差し替えて（`claude` の代わりに、受け取った引数を 1 個ずつ表示する）、状態ごとに通す。状態は C1〜C18（初回の clone・空や非空の `.claude`・ローカル変更・未追跡のファイル・存在しないブランチ・fetch の失敗・force-push の後・リモートで消えたブランチ・大文字小文字・detached HEAD・サブディレクトリからの起動）、A1〜A7（`claude` へ渡す引数）、N1〜N14（`-Branch` の書き間違い・大文字小文字・`index.lock`・`.claude` がファイル・名前の改名・二重引用符と空の引数・実行ポリシー）。`LSHELL=pwsh\|powershell` でシェル（PowerShell 7 か Windows PowerShell 5.1）、`LBOM=0\|1` で BOM の有無を選ぶ。出どころの既定は `launcher-example.ps1` で、本紙（`.md`）を渡すとコードブロックを抜き出して使う。`launcher-example-check.ps1` も渡せる。`claude` は起動しない | §5-6 |
+| `launcher-remedy.sh [場面...]` | 本紙 §7-4 の「ランチャーが止まったとき」の表と §7-3 の対処を、止める → 書いてある対処（PowerShell で移す・消す・写す）→ もう一度起動、の順で通す。場面は T01〜T18（表の行ごと。`agent-memory/`・`worktrees/` を外へ移して戻す、戻す先が作り直されていたとき、`index.lock` を消す、実行ポリシーの (b)・(c) の形、BOM を付けて配り直す、など）と M73（通常のディレクトリから移った作業リポジトリで、`git checkout -- .claude` で戻してから pull）。ランチャーは `launcher-states.sh` と同じく 2 行だけ差し替え、BOM を付ける。`LSHELL=pwsh\|powershell` でシェルを選ぶ。`claude` は起動しない | §5-6、§7-3、§7-4 |
 | `maintain-setup.sh [名前]` | **足場**: 共有リポ（bare）に `main` → `java/base` → {`java/design`・`java/ut`} と `main` → `python/base` → `python/coding` の 2 系列を置き、全ブランチをローカルに持つメンテナーのクローン `m`・`m2` を作る。その後に PR のマージに当たる操作で origin の `main` だけを進める（`m`・`m2` のローカルの `main` は古いまま）。足場は `$VERIF_ROOT/<名前>`（既定 `maintain`） | §5-4 |
 | `maintain-steady.sh` | 本紙 §5-4 の定常手順（①〜④。③ の後で入力を待つ）そのもの。プレースホルダ（`REPO`・`URL`）のままで、単独では実行しない（`maintain-scenes.sh` が 2 行だけ差し替えて使う） | §5-4 |
-| `maintain-middle.sh` | 中間ブランチ（土台）だけを更新したときの手順。プレースホルダのまま | §5-4 |
+| `maintain-middle.sh` | 中間ブランチ（土台）だけを更新したときの手順。`main` を含むかは検査しない（`main` も進んでいるときは、この手順の後に定常手順を実行する）。プレースホルダのまま | §5-4 |
 | `maintain-steady-resume.sh` | `maintain-steady.sh` に、rebase の衝突を手で解いた後に `resume` で続ける形を足したもの（① の値を `.git/steady-old` に保存し、`resume` で読み戻す）。本紙 §5-4 の選択肢。プレースホルダのまま | §5-4 |
-| `maintain-scenes.sh [場面...]` | 上の 3 つを、場面ごとに作った足場（`$VERIF_ROOT/sc-<場面>`）で通す。プレースホルダの 2 行だけを差し替え、差し替えた行数を diff で確かめる。場面: 基準・2 回続けて・③' で中止・`y` 以外の入力・手元の PR 用のブランチ・origin で消したブランチ・origin の一覧外のブランチ・origin に無いブランチ・未コミットの変更・rebase の衝突（`--abort`・解いた後・`resume`）・入力待ちの間の別のメンテナーの push・別のブランチや detached HEAD から・新しいクローン・旧い名前のブランチ（D/F）・`--single-branch` のクローン・push していないコミット・資産を既にある土台へ移す・2 人目のメンテナー、中間ブランチの手順の基準・手元の古いブランチ・土台の書き換え・`main` も進んでいるとき。対照として `control-*.sh` も通す | §5-4、§7-2 |
+| `maintain-scenes.sh [場面...]` | 上の 3 つを、場面ごとに作った足場（`$VERIF_ROOT/sc-<場面>`）で通す。プレースホルダの 2 行だけを差し替え、差し替えた行数を diff で確かめる。場面: 基準・2 回続けて・③' で中止・`y` 以外の入力・手元の PR 用のブランチ・origin で消したブランチ・origin の一覧外のブランチ・origin に無いブランチ・未コミットの変更・rebase の衝突（`--abort`・解いた後・`resume`）・入力待ちの間の別のメンテナーの push・別のブランチや detached HEAD から・新しいクローン・旧い名前のブランチ（D/F）・`--single-branch` のクローン・push していないコミット・資産を既にある土台へ移す・2 人目のメンテナー、中間ブランチの手順の基準・手元の古いブランチ・土台の書き換え・`main` も進んでいるとき（中間ブランチの手順の後に定常手順・定常手順を先に実行して止まった後）。対照として `control-*.sh` も通す | §5-4、§7-2 |
+| `maintain-remedy.sh [場面...]` | 定常手順が止まる場面で、本紙に書いた対処をしてからもう一度実行し、通るかを見る（足場は `$VERIF_ROOT/rm-<場面>`）。E0〜E9 は ① の「origin にあって `BRANCHES` に無いブランチ」の検査を、squash・rebase でマージした PR のブランチ、開いている PR のブランチ、merge commit でマージしたブランチ（対照）、origin で消したブランチ、既にある系列と新しい系列の書き忘れ、系列の名前で始まる PR のブランチ、自分のコミットが無いブランチで通す。R-… は対処: 書き忘れたブランチを足す、系列の名前で始まる開いている PR のブランチを足すと何が起きるか・別の名前で出し直して消した後、origin に無いブランチ（`BRANCHES` を直す・`--single-branch`・push し忘れ）、未コミットの変更（`git stash`・commit・手元の `main` の commit を PR にしてマージする前と後・複数のコミットを 1 つに squash した後に手元の `main` を合わせる）、push していないコミットを捨てる、衝突の後（`--abort` の後・コミットを書き換える・`main` を直す PR・`resume` で拒否された後の 2 つの順）、載せ直した手元のブランチを手で push する、入力待ちの間に動かした後、③' の不合格の後（同じクローンで直す形を含む）、表示された clone 元を PowerShell に貼る（`pwsh` を使う）、誤った force-push を reflog の値で戻す（間に別のメンテナーの push があったときを含む）。「足す」「直す」は写しのファイルを書き換えて作り、変えた行を diff で表示する | §5-4、§5-7、§7-2 |
 | `control-steady-prev.sh`・`control-middle-prev.sh` | **対照**: 定常手順と中間ブランチの手順の前の形（③ でローカルの全ブランチを `--no-contains` で数える・③ の後で止まらない・先頭の検査が無い） | §5-4 |
 | `control-steady-norecheck.sh` | **対照**: `maintain-steady.sh` から、push の直前の ③ の再検査だけを除いた形 | §5-4 |
 | `control-steady-resume-refs.sh` | **対照**: `maintain-steady-resume.sh` の `resume` で、① の値を保存せずにリモート追跡ブランチから取り直す形 | §5-4 |

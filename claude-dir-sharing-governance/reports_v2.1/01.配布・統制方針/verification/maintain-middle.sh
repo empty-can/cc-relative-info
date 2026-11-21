@@ -20,7 +20,7 @@ gd=$(git rev-parse --git-dir)
 [ -z "$(git status --porcelain --untracked-files=no)" ] \
   || fail "作業ツリーに commit していない変更がある（git status で確かめ、commit か git stash で片付ける）"
 
-# ① 定常手順の ① と同じ
+# ① 定常手順の ① の同期と同じ（BRANCHES に無いブランチの検査は行わない）
 git fetch --prune origin || fail "fetch に失敗"
 git switch -q --detach origin/main || fail "detach に失敗"
 for b in $(git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin/ | grep -vx HEAD); do
@@ -43,9 +43,8 @@ for b in "${CHILDREN[@]}"; do
   git rebase "$PARENT" || fail "rebase $b（衝突なら git rebase --abort で戻す）"
 done
 
-# ③ 検査（子だけを見る）。④ の直前にもう一度行う
+# ③ 検査（子だけを見る。main も進んでいるときは、この手順の後に定常手順を実行する）。④ の直前にもう一度行う
 check() {
-  git merge-base --is-ancestor main "$PARENT" || fail "$PARENT が main を取り込めていない（定常手順を先に実行する）"
   for b in "${CHILDREN[@]}"; do
     git merge-base --is-ancestor "$PARENT" "$b" || fail "$b が $PARENT を取り込めていない"
   done

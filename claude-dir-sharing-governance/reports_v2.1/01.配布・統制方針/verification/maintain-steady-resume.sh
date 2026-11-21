@@ -46,14 +46,14 @@ else
   done
   declare -p OLD > "$gd/steady-old"
 fi
-# origin にあって BRANCHES に無いブランチ（main に取り込み済みのものを除く）は、rebase されずに残るので止める
-extra=""
+# origin にあって BRANCHES に無いブランチ（main に取り込み済みのものを除く）は、rebase されずに残る。系列の名前（java/… など）なら止め、そのほかは ③' の前に表示する
+extra=""; other=""
 for b in $(git for-each-ref --format='%(refname:strip=3)' refs/remotes/origin/ | grep -vxF -e HEAD -e main); do
   [ -n "${OLD[$b]+x}" ] && continue
   git merge-base --is-ancestor "origin/$b" origin/main && continue
-  extra="$extra $b"
+  case " ${BRANCHES[*]%%/*} " in *" ${b%%/*} "*) extra="$extra $b" ;; *) other="$other $b" ;; esac
 done
-[ -z "$extra" ] || fail "origin に、BRANCHES に無いブランチがある:$extra（BRANCHES・PAIRS・② に足すか、origin から消す）"
+[ -z "$extra" ] || fail "origin に、BRANCHES に無いブランチがある:$extra（系列のブランチなら BRANCHES・PAIRS・② に足す。PR のブランチは足さず、マージか閉じた後に origin から消す）"
 
 # ② 系列ごとに、末端ブランチ 1 本だけを main へ rebase し、兄弟は載せ直す
 git merge-base --is-ancestor main java/design || {
@@ -83,6 +83,7 @@ echo "③ の検査に合格した。push する前に、次の末端ブラン�
 for b in "${BRANCHES[@]}"; do
   printf '%s\n' "${PAIRS[@]}" | grep -q "^$b " || echo "  git clone --branch $b \"$(pwd)\" <検証用のリポジトリ>/.claude"
 done
+[ -z "$other" ] || echo "参考: origin にある、系列の名前でないブランチ:$other（新しい系列なら、y を入れずに終え、BRANCHES・PAIRS・② に足す）"
 echo "確かめたら y を入れて push する。y 以外では push せずに終わる（次の実行の ① がローカルを origin に戻す）。"
 read -r -p "push する [y/N]: " ans || ans=""
 [ "$ans" = y ] || { echo "push しなかった。" >&2; exit 2; }
