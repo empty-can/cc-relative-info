@@ -57,7 +57,7 @@ for b in "${CHILDREN[@]}"; do echo "  git clone --branch $b \"$(pwd)\" <検証�
 echo "確かめたら y を入れて push する。y 以外では push せずに終わる（次の実行の ① がローカルを origin に戻す）。"
 read -r -p "push する [y/N]: " ans || ans=""
 [ "$ans" = y ] || { echo "push しなかった。" >&2; exit 2; }
-check   # 待っている間にクローンのブランチを動かしていないか
+check   # 待っている間に祖先関係が崩れていないか（中身の変更は見ない）
 
 # ④ 動かした子だけを push する
 lease=()
