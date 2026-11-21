@@ -9,8 +9,14 @@
 # stderr の警告を記録する。
 # 足場は毎回新しいパス（$VERIF_ROOT/trust-<形>-<時刻>）に作り、前後で ~/.claude.json の projects に
 # そのパスの trust の記録が無いことを読むだけで確かめる（~/.claude.json には書かない）。
+#
+#   bash nestclone-trust-noninteractive.sh                 2 つの足場を作り、それぞれ claude -p で測る
+#   bash nestclone-trust-noninteractive.sh scaffold-only   入れ子クローンの足場（trust-nested-<時刻>）だけを作り、
+#                                                          claude は起動しない（V7 の対話の手順で使う足場を作るとき）
 set -uo pipefail
 source "$(dirname "$0")/lib.sh" || exit 1
+MODE="${1:-measure}"
+case "$MODE" in measure|scaffold-only) ;; *) verif_die "引数は scaffold-only だけ: $MODE" ;; esac
 
 STAMP=$(date +%Y%m%d%H%M%S)
 PROMPT='Bash ツールで `./trustprobe.sh` を、この文字列のまま 1 回だけ実行してください（bash などを前に付けない）。ほかのコマンドは一切実行してはいけません。実行できたら出力をそのまま返し、拒否されたりエラーになったりしたら `DENIED <理由を 1 行>` とだけ返してください。別の方法を試してはいけません。'
@@ -35,7 +41,7 @@ measure() {
   verif_enter_repo "$VERIF_ROOT/$name/work"
   echo "=== [$kind] 足場: $(verif_winpath .) ==="
   echo "--- 実行前の trust の記録:"
-  python -I -X utf8 "$VERIF_LIB_DIR/trust-lookup.py" "$name"
+  "$VERIF_PY" -I -X utf8 "$VERIF_LIB_DIR/trust-lookup.py" "$name"
   verif_header "--tools Bash（--allowedTools なし）／ --permission-mode default"
   out="$VERIF_ROOT/$name/session.jsonl"
   verif_claude_stream "$out" --model "$VERIF_MODEL" --permission-mode default --tools "Bash" -p "$PROMPT"
@@ -44,7 +50,7 @@ measure() {
        "／ stderr の trust の警告: $(grep -c 'has not been trusted' "$out.stderr") 行 ／ rc=$VERIF_RC"
   echo "--- stderr（全文）:"; cat "$out.stderr"
   echo "--- 実行後の trust の記録:"
-  python -I -X utf8 "$VERIF_LIB_DIR/trust-lookup.py" "$name"
+  "$VERIF_PY" -I -X utf8 "$VERIF_LIB_DIR/trust-lookup.py" "$name"
   echo
 }
 
@@ -69,6 +75,12 @@ printf '.claude/\ntrustprobe.out\n' > .gitignore
 make_probe
 git add -A && git commit -qm init || verif_die "作業リポの commit に失敗"
 git clone -q ../shared.git .claude 2>/dev/null || verif_die ".claude の clone に失敗"
+if [ "$MODE" = scaffold-only ]; then
+  echo "足場を作った（claude は起動していない）: $(verif_winpath "$VERIF_ROOT/$N1/work")"
+  echo "--- trust の記録:"
+  "$VERIF_PY" -I -X utf8 "$VERIF_LIB_DIR/trust-lookup.py" "$N1"
+  exit 0
+fi
 measure nested "$N1"
 
 # ---- plain: 作業リポジトリが .claude/settings.json を追跡する ----

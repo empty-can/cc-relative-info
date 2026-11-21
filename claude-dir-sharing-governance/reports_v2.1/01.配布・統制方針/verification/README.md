@@ -4,26 +4,29 @@
 
 ## 実行の仕方
 
-Git Bash（または任意の bash）から実行する。`claude` を起動するスクリプトは、API の利用が発生する。セッション記録を読むために Python 3 が要る。
+Git Bash（または任意の bash 4 以降）から実行する。`claude` を起動するスクリプトは、API の利用が発生する。セッション記録を読むために Python 3 が要る（`python` が無ければ `python3` を使う）。ランチャーと移行のスクリプトは PowerShell（`pwsh`。`launcher-states.sh` は Windows PowerShell 5.1 の `powershell.exe` も選べる）が要る。
 
 ```bash
-cd "$(git rev-parse --show-toplevel)/claude-dir-sharing-governance/reports_v2.1/01.配布・統制方針/verification"
-bash switch-fail.sh
+cd "$(git rev-parse --show-toplevel)/claude-dir-sharing-governance/reports_v2.1/01.配布・統制方針/verification" || exit 1
+VERIF_ROOT=C:/tmp/v21-verif bash switch-fail.sh
 ```
 
 ### 足場の場所（`VERIF_ROOT`）
 
 各スクリプトは、作業用のリポジトリ（足場）を環境変数 `VERIF_ROOT` の下に作る（既定 `C:/tmp/v21-verif`。毎回作り直す）。このディレクトリには足場以外を置かないこと。スクリプトが消すのは `VERIF_ROOT` の下だけである。
 
-`VERIF_ROOT` は、**上位のディレクトリに `CLAUDE.md` も `.claude/` も無く、trust 済みでもない場所**にする。
+`VERIF_ROOT` は、**絶対パスで、上位のディレクトリに `CLAUDE.md` も `.claude/` も無く、git リポジトリの中でも trust 済みでもない場所**にする。
 
-- このリポジトリの中に足場を置くと、上位の `CLAUDE.md`（リポジトリのルートとテーマのフォルダのもの）が子のセッションに入り、モデルの回答に混ざる。`lib.sh` は、パスに `cc-relative-info` を含む `VERIF_ROOT` を拒否する
+- **絶対パスで指定する**（`/` か `<ドライブ>:/` で始める）。`lib.sh` は相対パスを拒否する（Windows（Git Bash）で確かめた）。既定の `C:/tmp/v21-verif` は Windows 用の値である。Windows 以外では、`VERIF_ROOT=/tmp/v21-verif` のように絶対パスを指定して実行する。指定しない場合の挙動は確かめていない
+- このリポジトリの中に足場を置くと、上位の `CLAUDE.md`（リポジトリのルートとテーマのフォルダのもの）が子のセッションに入り、モデルの回答に混ざる。`lib.sh` は、パスに `cc-relative-info` を含む `VERIF_ROOT` と、git リポジトリの中の `VERIF_ROOT` を拒否する（解決した後のパスでも確かめる）
 - **scratchpad（`…\AppData\Local\Temp\claude\<ID>\<セッションID>\scratchpad\…`）の下にも置かない**。その形のパスの下では、プロジェクトの資産がロードされない。`lib.sh` はこれも拒否する
 - trust 済みのフォルダの下に置いた場合に `nestclone-trust-noninteractive.sh` の結果が変わるかは、このスクリプトでは測っていない。条件をそろえるため、trust 済みのフォルダの下には置かない
 
 ```bash
 VERIF_ROOT=D:/tmp/my-verif bash trigger-setup.sh
 ```
+
+足場を消すときは、`VERIF_ROOT` のディレクトリごと消す。スクリプトは足場を作り直すだけで、終わった後に消さない。
 
 ### 起動の条件（環境変数）
 
@@ -39,7 +42,9 @@ VERIF_ROOT=D:/tmp/my-verif bash trigger-setup.sh
 
 各セッションの出力の冒頭に、起動の条件（環境変数を外したか引き継いだか・外した変数の名前・足場のパス・モデル・CLI の版・使えるツール・時刻）が出る。値は出さない。
 
-外すのは環境変数だけで、user スコープ（`~/.claude/` の設定・plugin・hooks・skills、claude.ai の MCP）は切り離していない。子のセッションには user の plugin の hooks が走り、`--tools` で絞っても claude.ai の MCP のツールは残る（init の行に数が出る）。
+外すのは環境変数だけで、user スコープ（`~/.claude/` の設定・plugin・hooks・skills、claude.ai と user の MCP）は切り離していない。子のセッションには user の plugin の hooks が走り、`--tools` で絞っても MCP のツールは残る（init の行に数が出る）。`--permission-mode` を付けないスクリプトは、user の設定の permission mode で始まる。
+
+Claude Code のセッションの中から PowerShell を起動すると、環境変数 `PSExecutionPolicyPreference`（2026-11-22 の実測では `RemoteSigned`）を引き継ぎ、実行ポリシーがその値になる。`launcher-states.sh` の状態 N14 だけは、この変数を外して実行する。
 
 ### 判定の証拠（`stream-show.py`）
 
@@ -56,15 +61,20 @@ stream-json そのものには、文脈に足したものの記録は出ない�
 
 ### 実行の順序（必ず守る）
 
-単独で実行できるのは `switch-fail.sh`・`ffonly-test.sh`・`nestclone-localfile.sh`・`nestclone-trust-noninteractive.sh`・`nestclone-localsettings.sh`（足場は `$VERIF_ROOT/nclocal`・`nclocal-track`）・`maintain-controls.sh`（足場は自分で `maintain-setup.sh` を呼んで作る）・`maintain-move-asset.sh`・`launcher-states.sh`（足場は `$VERIF_ROOT/launcher`）・`migrate-submodule.sh`（足場は `$VERIF_ROOT/migrate`）である。残りは、**足場を作るスクリプトを先に実行する**。
+単独で実行できるのは次のスクリプトである（足場は自分で作る）。
 
-| 系列 | 実行順 |
+- `switch-fail.sh`・`ffonly-test.sh`・`nestclone-localfile.sh`・`nestclone-trust-noninteractive.sh`・`nestclone-localsettings.sh`（足場は `$VERIF_ROOT/nclocal`・`nclocal-track`）・`maintain-move-asset.sh`
+- `maintain-scenes.sh`・`maintain-controls.sh`（どちらも場面ごとに `maintain-setup.sh` を呼んで、別の名前の足場を作る）
+- `launcher-states.sh`（足場は `$VERIF_ROOT/launcher-<シェル>-bom<0|1>`）・`migrate-submodule.sh`（足場は `$VERIF_ROOT/migrate`）・`migrate-local-edit.sh`（足場は `$VERIF_ROOT/migrate-local-edit`）
+
+残りは、**足場を作るスクリプトを先に実行する**。
+
+| 測定のまとまり | 実行順 |
 |---|---|
 | 入れ子クローン | `nestclone-setup.sh`・`nestclone-setup.sh nodeny` → `nestclone-run.sh`（引数 4 通り）・`nestclone-worktree.sh` → `nestclone-branch.sh` → `nestclone-branch2.sh` → `nestclone-updaterefs.sh` |
 | 発火 | `trigger-setup.sh` → `trigger-matrix.sh`・`trigger-adddir.sh`（順不同。ただし同じ足場を使うので、同時には実行しない） |
-| メンテナーの定常手順 | `maintain-setup.sh` → `maintain-rebase.sh`（`maintain-rebase.sh` は足場を書き換えるので、もう一度通すときは `maintain-setup.sh` からやり直す） |
 
-`nestclone-branch.sh` 以降は共有リポとメンバー側のクローンを書き換えるので、`nestclone-run.sh`・`nestclone-worktree.sh` の後に実行する。
+`nestclone-branch.sh` 以降は共有リポとメンバー側のクローンを書き換えるので、`nestclone-run.sh`・`nestclone-worktree.sh` の後に実行する。**もう一度通すときは `nestclone-setup.sh` からやり直す。** 足場を作り直さずに後段を再実行すると、`nestclone-branch2.sh` は `java/_base を作れない` で止まり、`nestclone-updaterefs.sh` は止まらずに 1 回目と別の履歴の上で通る（終了コード 0 のまま結果が変わる）。単独で実行できるスクリプトは、毎回足場を作り直すので、続けて何度実行してもよい。
 
 足場が無いまま後段を実行すると、最初の `verif_enter_repo` で止まる。`cd` が失敗したまま続けると、後続の `git add -A`・`commit`・`reset --hard` が、このリポジトリ自身に対して実行される。このため、
 
@@ -77,13 +87,13 @@ stream-json そのものには、文脈に足したものの記録は出ない�
 
 | スクリプト | 測るもの | 本紙の節 |
 |---|---|---|
-| `lib.sh` | **共通**: `VERIF_ROOT` の確認、足場へ移るときの検査、`claude` の起動（環境変数を外す既定）、起動の条件の表示 | — |
+| `lib.sh` | **共通**: `VERIF_ROOT` の確認（絶対パスか、リポジトリの外か）、足場へ移るときの検査、`claude` の起動（環境変数を外す既定）、起動の条件の表示、PowerShell を `-Command` で呼ぶときの終わり方（構文エラーを終了コード 0 にしない） | — |
 | `stream-show.py` | **共通**: stream-json とセッション記録から、判定の証拠を表示する | — |
 | `nestclone-lib.sh` | **共通**: `nestclone-run.sh`・`nestclone-worktree.sh` の 2 種類のセッション（資産・deny） | — |
 | `nestclone-setup.sh [deny\|nodeny]` | **足場**: 作業リポジトリ（`.gitignore` に `.claude/`）の `.claude/` が別のリポジトリのクローン、という案C-1 の形を組む。`deny`（既定）は共有リポの `settings.json` に `permissions.deny` `["Bash(./denyprobe.sh)"]` を書く。`nodeny` は書かない対照。作業リポジトリには、実行されるとファイルを作る `./denyprobe.sh` を commit する（`sub/` にも同じもの） | §3-1 |
 | `nestclone-run.sh [deny\|nodeny] [root\|sub]` | 足場のルートまたはサブディレクトリ `sub/` から起動し、`CLAUDE.md`・`paths:` なしの rule・`settings.json` の `env`・skill・agent（`probeagent`）がロードされるか、`permissions.deny` が効くか（`./denyprobe.sh` が実行されないか）を測る | §3-1、§4-2、§5-7 |
 | `nestclone-worktree.sh` | 作業リポジトリの linked worktree（`.claude/` が無い）から起動したとき、同じ項目がどうなるか | §3-1、§5-7、§8-2 V12 |
-| `nestclone-trust-noninteractive.sh` | V7 の前段（非対話）。`.claude/settings.json` の `permissions.allow` が `claude -p --permission-mode default` で使われるか、stderr の警告に出る trust の key。入れ子クローンの形と、作業リポジトリが `.claude/` を追跡する普通の形を比べる。`~/.claude.json` は読むだけ（`trust-lookup.py`） | §3-4、§8-2 V7 |
+| `nestclone-trust-noninteractive.sh [scaffold-only]` | V7 の前段（非対話）。`.claude/settings.json` の `permissions.allow` が `claude -p --permission-mode default` で使われるか、stderr の警告に出る trust の key。入れ子クローンの形と、作業リポジトリが `.claude/` を追跡する普通の形を比べる。`~/.claude.json` は読むだけ（`trust-lookup.py`）。`scaffold-only` を付けると、入れ子クローンの足場（`trust-nested-<時刻>`）だけを作り、`claude` は起動しない（V7 の対話の手順で使う足場を作るとき） | §3-4、§8-2 V7 |
 | `trust-lookup.py` | **共通**: `~/.claude.json` の `projects` から、指定したパスの trust の記録（`hasTrustDialogAccepted`）を読んで表示する（読むだけ）。`nestclone-trust-noninteractive.sh` と §8-2 の V7 の手順が使う | §8-2 V7 |
 | `nestclone-branch.sh` | 当初の命名（`java`・`java/design`）で `git switch -c java/design` が D/F コンフリクトで失敗し、その後の手順も失敗が連鎖することの記録。多段 rebase・切替・`settings.local.json` は**測れていない** | §5-3 |
 | `nestclone-branch2.sh` | D/F コンフリクトを `git branch` の 2 コマンドで再現した後、名前を変えて（`java/_base`・`java/design`）作り直し、master を進めてから多段の rebase、メンバー側の切替、`git pull --ff-only` の失敗までを通す | §5-3、§5-4、§5-5 |
@@ -95,14 +105,22 @@ stream-json そのものには、文脈に足したものの記録は出ない�
 | `trigger-adddir.sh` | 起動時の `--add-dir <サブディレクトリ>` で skills がロードされること、起動時に `sub/CLAUDE.md` が入るか（環境変数で変わる）、非対話では `/add-dir` が使えないこと | §3-2 |
 | `ffonly-test.sh` | リモートの履歴が書き換えられた（`commit --amend` ＋ force-push）後、`git pull --ff-only` が終了コード 128 で失敗し、`fetch` と `reset --hard` で復旧できること | §5-5 |
 | `switch-fail.sh` | ランチャーと同じく `switch <B>` と `reset --hard origin/<B>` に**同じ名前**を渡し、switch の失敗を検査しないと、どの場面で「ブランチ名は元のまま、中身が `origin/<B>`」になるか（存在しないブランチ・未追跡ファイルとの衝突・ignore されたファイル・D/F） | §5-6 |
-| `launcher-states.sh [出どころ]`・`launcher-example.ps1` | 本紙 §5-6 のランチャー最小例を、`$SharedUrl` と末尾の `claude @ClaudeArgs` の 2 行だけ差し替えて（`claude` の代わりに、受け取った引数を 1 個ずつ表示する）、`pwsh -NoProfile` で状態ごとに通す（初回の clone・空や非空の `.claude`・ローカル変更・未追跡のファイル・存在しないブランチ・fetch の失敗・force-push の後・リモートで消えたブランチ・detached HEAD・サブディレクトリからの起動・`claude` へ渡す引数）。単独で実行できる（足場は `$VERIF_ROOT/launcher`）。`claude` は起動しない。出どころの既定は `launcher-example.ps1`（本紙の例と同じもの）で、本紙（`.md`）を渡すとコードブロックを抜き出して使う | §5-6 |
+| `launcher-example.ps1` | 本紙 §5-6 のランチャー最小例と同じもの（UTF-8・BOM なし・LF で置いてある） | §5-6 |
+| `launcher-example-check.ps1` | ランチャー例に、`switch` の前に「指定のブランチが共有リポにあるか（大文字小文字も区別して）と、手元の旧い名前と衝突しないか」を確かめる検査（3-a'）を足した版。本紙 §5-6 の選択肢 | §5-6 |
+| `launcher-states.sh [出どころ]` | ランチャー例を、`$SharedUrl` と末尾の `claude @ClaudeArgs` の 2 行だけ差し替えて（`claude` の代わりに、受け取った引数を 1 個ずつ表示する）、状態ごとに通す。状態は C1〜C18（初回の clone・空や非空の `.claude`・ローカル変更・未追跡のファイル・存在しないブランチ・fetch の失敗・force-push の後・リモートで消えたブランチ・大文字小文字・detached HEAD・サブディレクトリからの起動）、A1〜A7（`claude` へ渡す引数）、N1〜N14（`-Branch` の書き間違い・大文字小文字・`index.lock`・`.claude` がファイル・名前の改名・二重引用符と空の引数・実行ポリシー）。`LSHELL=pwsh\|powershell` でシェル（PowerShell 7 か Windows PowerShell 5.1）、`LBOM=0\|1` で BOM の有無を選ぶ。出どころの既定は `launcher-example.ps1` で、本紙（`.md`）を渡すとコードブロックを抜き出して使う。`launcher-example-check.ps1` も渡せる。`claude` は起動しない | §5-6 |
 | `maintain-setup.sh [名前]` | **足場**: 共有リポ（bare）に `main` → `java/base` → {`java/design`・`java/ut`} と `main` → `python/base` → `python/coding` の 2 系列を置き、全ブランチをローカルに持つメンテナーのクローン `m`・`m2` を作る。その後に PR のマージに当たる操作で origin の `main` だけを進める（`m`・`m2` のローカルの `main` は古いまま）。足場は `$VERIF_ROOT/<名前>`（既定 `maintain`） | §5-4 |
-| `maintain-rebase.sh` | 本紙 §5-4 の定常手順（①〜④）を 5 つの場面で通す: ローカルの `main` が古いまま実行／2 人目のメンテナーが古いローカルブランチのまま実行／③ と ④ の間に別のメンテナーが push（④ が `stale info` で拒否され、`--atomic` でほかのブランチも push されない）／拒否の後に ① からやり直す／push していないコミットがあると ① で止まる。加えて、中間ブランチ `java/base` だけが進んだときに子だけを載せ直す手順。手順の本体は本紙のコードと同じ（違いは表示・`sleep`・試験用の割り込みだけ） | §5-4 |
-| `maintain-controls.sh` | 対照: 兄弟の末端ブランチをそれぞれ `rebase main` すると、`--no-contains main` には出ず `merge-base --is-ancestor` で見つかること（2 秒待つ・待たない）。期待値を付けた `--force-with-lease` が拒否されること、値を付けない `--force-with-lease` は直前に fetch していれば他のメンテナーの変更を消すこと | §5-4 |
-| `maintain-move-asset.sh` | `main` にある資産を作業種別ブランチへ移す順序。ブランチを切った後に `main` から外すと、rebase でブランチからも消える（終了コード 0）。先に `main` から外し、`origin/main` から切って足し直すと残る | §7-2 |
-| `migrate-submodule.sh` | §7-3 の移行（submodule の `.claude/` を、gitignore した入れ子クローンへ置き換える）を本文どおりに通し、移行の commit を pull したほかのメンバーで何が起きるか（pull しただけ／手順 1 を自分でも実行した／`.claude/` と `.git/modules/.claude` を消してからランチャー）。参考に、通常のディレクトリの場合の手順 1・2・4 と、それを pull したメンバー（ランチャーが止まった後に `.claude/` を `.claude.old` へ移して起動し直すまで）。ランチャーは `launcher-example.ps1` を 2 行だけ差し替えて使う。`claude` は起動しない。単独で実行できる（足場は `$VERIF_ROOT/migrate`） | §7-3 |
+| `maintain-steady.sh` | 本紙 §5-4 の定常手順（①〜④。③ の後で入力を待つ）そのもの。プレースホルダ（`REPO`・`URL`）のままで、単独では実行しない（`maintain-scenes.sh` が 2 行だけ差し替えて使う） | §5-4 |
+| `maintain-middle.sh` | 中間ブランチ（土台）だけを更新したときの手順。プレースホルダのまま | §5-4 |
+| `maintain-steady-resume.sh` | `maintain-steady.sh` に、rebase の衝突を手で解いた後に `resume` で続ける形を足したもの（① の値を `.git/steady-old` に保存し、`resume` で読み戻す）。本紙 §5-4 の選択肢。プレースホルダのまま | §5-4 |
+| `maintain-scenes.sh [場面...]` | 上の 3 つを、場面ごとに作った足場（`$VERIF_ROOT/sc-<場面>`）で通す。プレースホルダの 2 行だけを差し替え、差し替えた行数を diff で確かめる。場面: 基準・2 回続けて・③' で中止・`y` 以外の入力・手元の PR 用のブランチ・origin で消したブランチ・origin の一覧外のブランチ・origin に無いブランチ・未コミットの変更・rebase の衝突（`--abort`・解いた後・`resume`）・入力待ちの間の別のメンテナーの push・別のブランチや detached HEAD から・新しいクローン・旧い名前のブランチ（D/F）・`--single-branch` のクローン・push していないコミット・資産を既にある土台へ移す・2 人目のメンテナー、中間ブランチの手順の基準・手元の古いブランチ・土台の書き換え・`main` も進んでいるとき。対照として `control-*.sh` も通す | §5-4、§7-2 |
+| `control-steady-prev.sh`・`control-middle-prev.sh` | **対照**: 定常手順と中間ブランチの手順の前の形（③ でローカルの全ブランチを `--no-contains` で数える・③ の後で止まらない・先頭の検査が無い） | §5-4 |
+| `control-steady-norecheck.sh` | **対照**: `maintain-steady.sh` から、push の直前の ③ の再検査だけを除いた形 | §5-4 |
+| `control-steady-resume-refs.sh` | **対照**: `maintain-steady-resume.sh` の `resume` で、① の値を保存せずにリモート追跡ブランチから取り直す形 | §5-4 |
+| `maintain-controls.sh` | 対照: 兄弟の末端ブランチをそれぞれ `rebase main` すると、`main` を含むかの検査には出ず `merge-base --is-ancestor` で見つかること（2 秒待つ・待たない）。期待値を付けた `--force-with-lease` が拒否されること、値を付けない `--force-with-lease` は直前に fetch していれば他のメンテナーの変更を消すこと | §5-4 |
+| `maintain-move-asset.sh` | `main` にある資産を、`main` 以外のブランチ（足場では土台の `java/base`）へ移す順序。ブランチを切った後に `main` から外すと、rebase でブランチからも消える（終了コード 0）。先に `main` から外し、`origin/main` から切って足し直すと残る | §7-2 |
+| `migrate-submodule.sh` | §7-3 の移行（submodule の `.claude/` を、gitignore した入れ子クローンへ置き換える）を本文どおりに通し、移行の commit を pull したほかのメンバーで何が起きるか（pull しただけ／手順 1 を自分でも実行した／`.claude/` と `.git/modules/.claude` を消してからランチャー）。参考に、通常のディレクトリの場合の手順 1・2・4 と、それを pull したメンバー（ランチャーが止まった後に `.claude/` を `.claude.old` へ移して起動し直すまで）。ランチャーは `launcher-example.ps1` を 2 行だけ差し替えて使う。`claude` は起動しない | §7-3 |
+| `migrate-local-edit.sh` | §7-3 の移行で、手元で `.claude/` を編集していたメンバーが移行の commit を pull したとき（通常のディレクトリから・submodule から）と、`.claude/` がまだ無い新しい作業リポジトリで手順 2・4・5・7 を通したとき。`claude` は起動しない | §7-3 |
 
-足場のブランチ名は、`nestclone-*.sh` では本紙の `main` に当たるものが `master`、`java/base` に当たるものが `java/_base` である。`maintain-*.sh` は本紙と同じ `main`・`java/base` を使う。
+足場のブランチ名は、`nestclone-*.sh` では本紙の `main` に当たるものが `master`、`java/base` に当たるものが `java/_base` である。`maintain-*.sh` と `control-*.sh` は本紙と同じ `main`・`java/base` を使う。
 
 `settings.local.json` が `switch` と `reset --hard` の後も残るかは、`nestclone-localfile.sh` が測る（`nestclone-updaterefs.sh` は `reset --hard` だけ、`nestclone-branch.sh` は switch も reset も失敗した場面で、根拠にならない）。
-

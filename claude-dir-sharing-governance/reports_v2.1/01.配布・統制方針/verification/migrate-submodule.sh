@@ -46,7 +46,7 @@ put_launcher() { # $1=作業リポのディレクトリ
 }
 run_launcher() { # $1=作業リポのディレクトリ
   echo "  ランチャーを実行:"
-  pwsh -NoProfile -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & '$(verif_winpath "$1")/start_claude_code.ps1'; exit \$LASTEXITCODE" 2>&1 | sed 's/^/    | /'
+  pwsh -NoProfile -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & '$(verif_winpath "$1")/start_claude_code.ps1'; $VERIF_PS_EXIT" 2>&1 | sed 's/^/    | /'
   echo "    → 終了コード ${PIPESTATUS[0]}"
 }
 # VERIF_ROOT の下のパスだけを消す

@@ -1,7 +1,8 @@
 # 実測スクリプトの共通部分。各スクリプトの先頭で source する（単独では実行しない）。
 #
 #   VERIF_ROOT        足場（作業用のリポジトリ）を作る親ディレクトリ。既定 C:/tmp/v21-verif。
-#                     上位に CLAUDE.md も trust 済みのフォルダも無い場所にする。
+#                     上位に CLAUDE.md も trust 済みのフォルダも無い場所にする。絶対パスで書く
+#                     （/ か <ドライブ>:/ で始まる）。Windows 以外では既定の値が相対パスになるので、必ず指定する。
 #   VERIF_INHERIT_ENV 1 のとき、親プロセスの CLAUDE* 環境変数を引き継いだまま claude を起動する。
 #                     既定（未設定・0）では CLAUDE で始まる環境変数をすべて外して起動する。
 #   VERIF_KEEP_ENV    外す対象から除く変数名（空白区切り）。認証に要る変数があればここに書く。
@@ -18,6 +19,11 @@ verif_winpath() { (cd "$1" 2>/dev/null && { pwd -W 2>/dev/null || pwd; }); }
 
 # VERIF_ROOT が置いてはいけない場所でないかを確かめ、無ければ作る。
 verif_check_root() {
+  # 相対パスは、作業ディレクトリ（README の手順ではこのリポジトリの中）の下に解決されるので、mkdir の前に拒否する
+  case "$VERIF_ROOT" in
+    /*|[A-Za-z]:/*|[A-Za-z]:\\*) ;;
+    *) verif_die "VERIF_ROOT は絶対パスで指定する（/ か <ドライブ>:/ で始める）: $VERIF_ROOT" ;;
+  esac
   case "$VERIF_ROOT" in
     *AppData/Local/Temp/claude*|*AppData\\Local\\Temp\\claude*)
       verif_die "VERIF_ROOT が scratchpad の下です（プロジェクトの資産がロードされない）: $VERIF_ROOT" ;;
@@ -27,7 +33,23 @@ verif_check_root() {
   mkdir -p "$VERIF_ROOT" || verif_die "VERIF_ROOT を作れません: $VERIF_ROOT"
   VERIF_ROOT_W="$(verif_winpath "$VERIF_ROOT")"
   [ -n "$VERIF_ROOT_W" ] || verif_die "VERIF_ROOT に入れません: $VERIF_ROOT"
+  # 解決した後のパスでも確かめる（記号リンクや別名で、文字列の検査をすり抜けないように）
+  case "$VERIF_ROOT_W" in
+    *AppData/Local/Temp/claude*|*cc-relative-info*)
+      verif_die "VERIF_ROOT の解決先が置いてはいけない場所です: $VERIF_ROOT_W" ;;
+  esac
+  local top
+  top="$(git -C "$VERIF_ROOT" rev-parse --show-toplevel 2>/dev/null)" \
+    && verif_die "VERIF_ROOT が git リポジトリの中です（$top）。リポジトリの外に置く: $VERIF_ROOT_W"
+  return 0
 }
+
+# Python の実行ファイル（python が無く python3 だけがある環境に合わせる）
+if command -v python >/dev/null 2>&1; then VERIF_PY=python; else VERIF_PY=python3; fi
+
+# PowerShell の -Command でスクリプトを & で呼んだ後に置く終わり方。構文エラーで 1 行も実行されなかったとき
+# （$LASTEXITCODE が設定されない）に、終了コード 0 で終わらないようにする。
+VERIF_PS_EXIT='$ok = $?; $rc = $LASTEXITCODE; if ($null -eq $rc) { $rc = 1 }; if (-not $ok -and $rc -eq 0) { $rc = 1 }; exit $rc'
 
 # パスが VERIF_ROOT の下にあるかを確かめる（存在するディレクトリに対して使う）。
 verif_under_root() {
@@ -114,7 +136,7 @@ verif_header() {
 }
 
 # stream-json を表示用に整形する。
-verif_show() { python -I -X utf8 "$VERIF_LIB_DIR/stream-show.py" "$@"; }
+verif_show() { "$VERIF_PY" -I -X utf8"$VERIF_LIB_DIR/stream-show.py" "$@"; }
 
 # claude を stream-json で起動し、生の出力を <出力ファイル> に保存して整形表示する。
 # 終了コードは claude 自身の値を VERIF_RC に入れる（パイプの後の $? ではない）。
