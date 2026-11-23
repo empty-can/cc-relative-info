@@ -20,3 +20,4 @@ launcher-states_chk_pwsh	ls-chk-pwsh	launcher-states.sh C:/cc-workspace/cc-relat
 launcher-remedy_ps51	lr-ps51	launcher-remedy.sh 	rc=0	sec=155	start=1795441008	end=1795441163
 maintain-scenes	scenes	maintain-scenes.sh 	rc=0	sec=853	start=1795440599	end=1795441452
 maintain-remedy	remedy	maintain-remedy.sh 	rc=0	sec=1438	start=1795440600	end=1795442038
+lib-guard-check	v21-verif-guard	lib-guard-check.sh 	rc=0	sec=4	start=1795443742	end=1795443746

@@ -27,10 +27,11 @@ bash "$V/<スクリプト>.sh" [場面の名前...] > "<足場の外の出力先
 - 足場の名前は、実行ごとに分ける。同じ名前で続けて流すと、足場の中の名前が同じスクリプトは上書きし合う（`launcher-states.sh` は `launcher-<シェル>-bom<n>` を作るので、`LSHELL`・`LBOM` が同じ通常版と CHK 版（引数に `launcher-example-check.ps1` の絶対パスを渡す）は、必ず `VERIF_ROOT` を分ける）
 - 環境変数を付けるスクリプトは、同じ行に置く（`LSHELL=pwsh LBOM=0 bash "$V/launcher-states.sh"`）
 - 流し終えたら、足場（`C:\tmp\v21-verif`）の下だけを消す
+- `lib-guard-check.sh` だけは、この型の例外である。`lib.sh` そのものの検査なので、`VERIF_ROOT` は場面ごとにスクリプトが付け替え（未設定の場面では外す）、足場（`VERIF_GUARD_DIR`。既定 `C:/tmp/v21-verif-guard`）は自分で作って終わりに消す。足場が既にあると止まるので、先に作らない。流し方は「全部を流す順」の 4 番
 
 ### 足場の場所（`VERIF_ROOT`）
 
-各スクリプトは、作業用のリポジトリ（足場）を環境変数 `VERIF_ROOT` の下に作る（既定 `C:/tmp/v21-verif`。毎回作り直す）。このディレクトリには足場以外を置かないこと。スクリプトが消すのは `VERIF_ROOT` の下だけである。
+各スクリプトは、作業用のリポジトリ（足場）を環境変数 `VERIF_ROOT` の下に作る（既定 `C:/tmp/v21-verif`。毎回作り直す）。このディレクトリには足場以外を置かないこと。スクリプトが消すのは `VERIF_ROOT` の下だけである（`lib-guard-check.sh` は例外で、`VERIF_ROOT` を使わず、自分の足場 `VERIF_GUARD_DIR` を作って消す。「流す型」の最後の項目）。
 
 `VERIF_ROOT` は、**`C:\tmp` の下の絶対パスで、上位のディレクトリに `CLAUDE.md` も `.claude/` も無く、git リポジトリの中でも trust 済みでもない場所**にする。
 
@@ -43,7 +44,7 @@ bash "$V/<スクリプト>.sh" [場面の名前...] > "<足場の外の出力先
 VERIF_ROOT=C:/tmp/my-verif bash trigger-setup.sh
 ```
 
-足場を消すときは、`VERIF_ROOT` のディレクトリごと消す。スクリプトは足場を作り直すだけで、終わった後に消さない。
+足場を消すときは、`VERIF_ROOT` のディレクトリごと消す。スクリプトは足場を作り直すだけで、終わった後に消さない（`lib-guard-check.sh` だけは、自分で作った足場を終わりに消す）。
 
 ### 起動の条件（環境変数）
 
@@ -83,6 +84,7 @@ stream-json そのものには、文脈に足したものの記録は出ない�
 - `switch-fail.sh`・`ffonly-test.sh`・`nestclone-localfile.sh`・`nestclone-trust-noninteractive.sh`・`nestclone-localsettings.sh`（足場は `$VERIF_ROOT/nclocal`・`nclocal-track`）・`maintain-move-asset.sh`
 - `maintain-scenes.sh`・`maintain-controls.sh`・`maintain-remedy.sh`（どれも場面ごとに `maintain-setup.sh` を呼んで、別の名前の足場を作る）
 - `launcher-states.sh`（足場は `$VERIF_ROOT/launcher-<シェル>-bom<0|1>`。**引数に `launcher-example-check.ps1` を渡す CHK 版も足場の中の名前が通常版と同じなので、通常版と CHK 版は `VERIF_ROOT` を分ける**。同じ `VERIF_ROOT` で続けて流すと上書きされる）・`launcher-remedy.sh`（足場は `$VERIF_ROOT/lremedy-<シェル>`）・`migrate-submodule.sh`（足場は `$VERIF_ROOT/migrate`）・`migrate-local-edit.sh`（足場は `$VERIF_ROOT/migrate-local-edit`）
+- `lib-guard-check.sh`（足場は `VERIF_GUARD_DIR`。自分で作って終わりに消す。`VERIF_ROOT` は使わない）
 
 `maintain-scenes.sh`・`maintain-remedy.sh` は、引数に場面の名前（各スクリプトの `ALL`）を渡すと、その場面だけを流す。全場面を 1 本で流すと長い（`maintain-remedy.sh` は 20 分を超える）ので、場面の名前で分けて、別の `VERIF_ROOT` で流してよい（各場面は自分の足場を作り直すので、分けても結果は同じ）。**流している間は、そのスクリプトのファイルを書き換えない**（bash は実行中にファイルを読み進めるので、書き換えると、流れている実行が途中から別の行を読んで壊れる）。
 
@@ -100,7 +102,7 @@ stream-json そのものには、文脈に足したものの記録は出ない�
 - 書き込み系の git（`add`・`commit`・`reset`・`switch`・`clean`・`rebase`・`push`・`branch`・`worktree`）の前には、必ず `verif_enter_repo <dir>` で移る。これは `cd` に失敗したら止まり、移った先が `VERIF_ROOT` の下にある**独立したリポジトリのトップ**（`git rev-parse --git-dir` が `.git`。linked worktree なら自身がトップ）であることを確かめ、そうでなければ止まる
 - 足場の削除は `verif_fresh_dir` だけで行い、`VERIF_ROOT` の外は消さない
 
-スクリプトを足したり直したりするときは、この形を保つこと。
+スクリプトを足したり直したりするときは、この形を保つこと。`lib-guard-check.sh` は `lib.sh` そのものを検査するので `lib.sh` を読み込まず、この形の外にある。git は読むだけで、消すのは自分で作った足場（`VERIF_GUARD_DIR`。`rmdir` だけで消す）と、自分で作った空のリンクの先だけである（リンクは先をたどらずに外す）。
 
 ### 全部を流す順と、かかる時間（`claude` を使わない場面）
 
@@ -112,9 +114,17 @@ stream-json そのものには、文脈に足したものの記録は出ない�
    - `launcher-states.sh`: `LSHELL=pwsh LBOM=0`・`LSHELL=powershell LBOM=1`・`LSHELL=powershell LBOM=0`（BOM0-5.1）の 3 通り。CHK は、引数に `launcher-example-check.ps1` の絶対パスを渡して、`LSHELL=pwsh`・`LSHELL=powershell LBOM=1` の 2 通り（足場名は通常版と分ける）
    - `launcher-remedy.sh`: `LSHELL=pwsh`・`LSHELL=powershell` の 2 通り
 3. 入れ子クローンの連鎖（同じ足場名で、この順に）: `nestclone-setup.sh` → `nestclone-branch.sh` → `nestclone-branch2.sh` → `nestclone-updaterefs.sh`
-4. 足場の検査（`lib.sh` の `verif_guard_tmp` ほか）の場面。`lib.sh` を読み込むだけの 1 場面を、`VERIF_ROOT` を変えて 19 通り流す（`C:\tmp` の下の通る形 4・外 5・`C:\tmp` そのもの 4・`..` と `.` 3・リンク 2・未設定 1）。このスクリプトは `verification/` には置いていない。出力は `outputs/final_2026-11-23/lib-guard-check/`
+4. 足場の検査（`lib.sh` の `verif_guard_tmp` ほか）の場面。`lib.sh` を読み込むだけの 1 場面を、`VERIF_ROOT` を変えて 19 通り流す（`C:\tmp` の下の通る形 4・外 5・`C:\tmp` そのもの 4・`..` と `.` 3・リンク 2・未設定 1）。スクリプトは `lib-guard-check.sh`。足場は自分で作って終わりに消すので、ほかのスクリプトと流し方が違う（`VERIF_ROOT` は付けなくてよい。付けても使わない。足場は先に作らない。既にあると終了コード 2 で止まる）:
 
-終わったら、足場（`C:\tmp` の下の `VERIF_ROOT`）だけを消す。
+   ```bash
+   mkdir -p /c/tmp/v21-guard-cwd && cd /c/tmp/v21-guard-cwd || exit 1   # cwd は足場と別のフォルダ。C:/tmp/v21-verif が在ると、未設定の場面の前後の表示が「ある」になる（終了コードと判定は変わらない見込み。確かめていない。1〜3 番の後なら消してから流す）
+   bash "$V/lib-guard-check.sh" > "<足場の外の出力先>/lib-guard-check.txt" 2>&1
+   cd /c/tmp && rmdir /c/tmp/v21-guard-cwd
+   ```
+
+   出力は `outputs/final_2026-11-23/lib-guard-check/`（2026-11-23 に、このスクリプトで流し直したもの）
+
+終わったら、足場（`C:\tmp` の下の `VERIF_ROOT`）だけを消す（`lib-guard-check.sh` の足場は、スクリプトが消す）。
 
 かかった時間（2026-11-23 の最後の流し直し。秒。5 本ほどを並べて流した負荷を含み、直列の時間ではない）:
 
@@ -128,8 +138,9 @@ stream-json そのものには、文脈に足したものの記録は出ない�
 | `ffonly-test.sh` | 8 | `launcher-remedy.sh` pwsh | 235 |
 | `nestclone-localfile.sh` | 32 | 同 5.1 | 155 |
 | `nestclone-setup.sh` → `branch` → `branch2` → `updaterefs` | 2・3・8・8 | `migrate-submodule.sh`・`migrate-local-edit.sh` | 29・15 |
+| `lib-guard-check.sh`（19 場面） | 4 | | |
 
-秒の合計は約 3,500 秒（約 58 分）。全部を並べて流した壁時計は約 24 分（いちばん長い `maintain-remedy.sh` が律速）。足場の検査の 19 場面の時間は測っていない。
+秒の合計は約 3,500 秒（約 58 分）。全部を並べて流した壁時計は約 24 分（いちばん長い `maintain-remedy.sh` が律速）。`lib-guard-check.sh` の 4 秒は、最後の流し直しとは別の時に、ほかと並べずに 2 回続けて流したもの（2 回とも 4 秒。合計には入れていない）。
 
 **§8 の `claude -p` を使うスクリプト**（`nestclone-run.sh`・`nestclone-worktree.sh`・`nestclone-localsettings.sh`・`nestclone-trust-noninteractive.sh`・`trigger-matrix.sh`・`trigger-adddir.sh`）は、足場の検査（`C:\tmp`）と `verif_show` の直しを入れた後の `lib.sh` では流していない。場面の表 §8 の値は 2026-11-21 の実測（CLI 2.1.330）で、`verif_show` の欠陥（2026-11-22 02:45 のコミットから）より前のものである。
 
@@ -138,6 +149,7 @@ stream-json そのものには、文脈に足したものの記録は出ない�
 | スクリプト | 測るもの | 本紙の節 |
 |---|---|---|
 | `lib.sh` | **共通**: `VERIF_ROOT` の確認（`C:\tmp` の下か、リポジトリの外か）、足場へ移るときの検査、`claude` の起動（環境変数を外す既定）、起動の条件の表示、PowerShell を `-Command` で呼ぶときの終わり方（構文エラーを終了コード 0 にしない） | — |
+| `lib-guard-check.sh` | `lib.sh` の足場の検査（`VERIF_ROOT` を `C:\tmp` の下だけに限る）。`lib.sh` を読み込むだけの 1 場面（自分を `--one-case` で呼ぶ）に `VERIF_ROOT` を変えて渡し、19 場面（`C:\tmp` の下の通る形 4・外 5・`C:\tmp` そのもの 4・`..` と `.` 3・リンク 2・未設定 1）の終了コードと、作られてはいけないパスが作られていないことを確かめる。リンクの場面は、`C:\tmp` の外（`mktemp -d`）の空のフォルダへのジャンクションを PowerShell で作り、終わりにリンクだけを外す（作れないときは、その 2 場面を「流せなかった」と出す）。未設定の場面は `mkdir` を差し替えて作らない。足場は `VERIF_GUARD_DIR`（既定 `C:/tmp/v21-verif-guard`。自分で作って消す）。`claude` は起動しない | — |
 | `stream-show.py` | **共通**: stream-json とセッション記録から、判定の証拠を表示する | — |
 | `nestclone-lib.sh` | **共通**: `nestclone-run.sh`・`nestclone-worktree.sh` の 2 種類のセッション（資産・deny） | — |
 | `nestclone-setup.sh [deny\|nodeny]` | **足場**: 作業リポジトリ（`.gitignore` に `.claude/`）の `.claude/` が別のリポジトリのクローン、という案C-1 の形を組む。`deny`（既定）は共有リポの `settings.json` に `permissions.deny` `["Bash(./denyprobe.sh)"]` を書く。`nodeny` は書かない対照。作業リポジトリには、実行されるとファイルを作る `./denyprobe.sh` を commit する（`sub/` にも同じもの） | §3-1 |
