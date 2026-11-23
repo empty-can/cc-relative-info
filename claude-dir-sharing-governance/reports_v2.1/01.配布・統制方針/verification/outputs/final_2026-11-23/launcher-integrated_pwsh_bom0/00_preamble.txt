@@ -1,0 +1,5 @@
+#### run_one: VERIF_ROOT=C:/tmp/v21-vf/li-pwsh-1 script=launcher-integrated.sh args=[] LSHELL=pwsh LBOM=0 start=2026-11-24 02:22:39 +0900
+######## launcher-integrated.sh 2026-11-24 02:22:40 +0900 ／ git version 2.46.0.windows.1 ／ pwsh 7.4.22 ／ BOM=0 ########
+統合の例: /c/cc-workspace/cc-relative-info/claude-dir-sharing-governance/reports_v2.1/01.配布・統制方針/verification/launcher-integrated-example.ps1（170 行）
+実行ポリシー（この環境の PSExecutionPolicyPreference=RemoteSigned）: RemoteSigned
+

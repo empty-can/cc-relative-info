@@ -1,0 +1,25 @@
+== U15 fetch の失敗・手元にあるブランチ（C12a と同じ）
+  期待: 「警告: fetch に失敗しました」を stderr に出し、手元の内容で java/base を起動（0）。stdout は [claude] の行だけ
+  $ & start_claude_code.ps1 -Branch java/base
+    1| [claude] 引数 0 個: 
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-pwsh-1/integrated-pwsh-bom0/cases/u15 | .claude=java/base | 先頭=java/base | setup=1 | custom=- |
+    2| fatal: 'C:/tmp/v21-vf/li-pwsh-1/integrated-pwsh-bom0/broken.git' does not appear to be a git repository
+    2| fatal: Could not read from remote repository.
+    2| 
+    2| Please make sure you have the correct access rights
+    2| and the repository exists.
+    2| 警告: fetch に失敗しました。手元にある内容で起動します（最新でない可能性があります）。
+    2| Switched to a new branch 'java/base'
+    2| branch 'java/base' set up to track 'origin/java/base'.
+    2| .claude/ のブランチを切り替えました: main → java/base
+    2| HEAD is now at 559768b java/base
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout は [claude] の行だけ → 合う
+    確認: 部品を読み込んだ → 合う
+    確認: claude を 1 回起こした → 合う
+    確認: 警告は stderr → 合う
+    確認: .claude は java/base → 合う
+  判定 U15: 合う
+

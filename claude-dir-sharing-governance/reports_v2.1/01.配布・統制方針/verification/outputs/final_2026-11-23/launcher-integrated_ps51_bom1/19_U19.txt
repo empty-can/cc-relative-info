@@ -1,0 +1,17 @@
+== U19 作業リポのサブディレクトリから起動（C18 と同じ）
+  期待: ルートへ移って起動（0）。claude の cwd は作業リポのルート
+  （sub から）$ & ../start_claude_code.ps1
+    1| [claude] 引数 0 個: 
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-ps51-1/integrated-powershell-bom1/cases/u19 | .claude=main | 先頭=main | setup=1 | custom=- |
+    2| Already on 'main'
+    2| Your branch is up to date with 'origin/main'.
+    2| HEAD is now at 4c9e03f main
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout は [claude] の行だけ → 合う
+    確認: 部品を読み込んだ → 合う
+    確認: claude を 1 回起こした → 合う
+    確認: cwd は作業リポのルート → 合う
+  判定 U19: 合う
+

@@ -1,0 +1,22 @@
+== U01 同期の部分が launcher-example.ps1 の L4〜L77 とバイトで同じか
+  期待: `. {` と `} @args …` の間の 74 行が、launcher-example.ps1 の L4〜L77 とバイトで同じ
+  統合の例の L21〜L94: 74 行 ／ launcher-example.ps1 の L4〜L77: 74 行
+  cmp: バイトで同じ
+  包む行（同期の部分のうち、L4〜L77 の外の行）:
+    | # ==== 同期の部分（ここから。`. {` と `} @args` の間は launcher-example.ps1 の L4〜L77 そのもの。書き換えない）====
+    | . {
+    |     …（L4〜L77）…
+    | } @args 3>&1 6>&1 | ForEach-Object {
+    |     if ($_ -is [System.Management.Automation.WarningRecord]) {
+    |         [Console]::Error.WriteLine("警告: $($_.Message)")
+    |     } else {
+    |         [Console]::Error.WriteLine("$_")
+    |     }
+    | }
+    | # ==== 同期の部分（ここまで）====
+    確認: 74 行 → 合う
+    確認: バイトで同じ → 合う
+  判定 U01: 合う
+
+形: P（例から 2 行差し替え）・B（P から包む 8 行を外す）・D（同期の部分 74 行を sync-claude-dir.ps1 へ分け、1 行の dot-source に替える）・S（P の Set-StrictMode と $ErrorActionPreference の 2 行を同期の部分の前へ動かす）
+

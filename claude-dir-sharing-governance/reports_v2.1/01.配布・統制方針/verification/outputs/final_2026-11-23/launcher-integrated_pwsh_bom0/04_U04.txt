@@ -1,0 +1,20 @@
+== U04 java/design で作業中に -Branch 省略（切替と reset の出力が出る）
+  期待: main へ切り替えて起動（0）。「切り替えました」と git の HEAD is now at は stderr に出て、stdout は [claude] の行だけ
+  $ & start_claude_code.ps1 
+    1| [claude] 引数 0 個: 
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-pwsh-1/integrated-pwsh-bom0/cases/u04 | .claude=main | 先頭=main | setup=1 | custom=- |
+    2| Switched to branch 'main'
+    2| Your branch is up to date with 'origin/main'.
+    2| .claude/ のブランチを切り替えました: java/design → main
+    2| HEAD is now at f96dab3 main
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout は [claude] の行だけ → 合う
+    確認: 部品を読み込んだ → 合う
+    確認: claude を 1 回起こした → 合う
+    確認: 「切り替えました」は stderr → 合う
+    確認: HEAD is now at は stderr → 合う
+    確認: .claude は main → 合う
+  判定 U04: 合う
+

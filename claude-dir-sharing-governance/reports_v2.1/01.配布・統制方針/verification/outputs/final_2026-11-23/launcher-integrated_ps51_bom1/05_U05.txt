@@ -1,0 +1,16 @@
+== U05 対照 B（同期の部分を包まずに入れる）・U04 と同じ状態
+  期待: 起動する（0）が、stdout に「切り替えました」（Write-Host）と HEAD is now at（git の stdout）が混ざる
+  $ & start_claude_code.ps1 
+    1| Your branch is up to date with 'origin/main'.
+    1| .claude/ のブランチを切り替えました: java/design → main
+    1| HEAD is now at 4c9e03f main
+    1| [claude] 引数 0 個: 
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-ps51-1/integrated-powershell-bom1/cases/u05 | .claude=main | 先頭=main | setup=1 | custom=- |
+    2| Switched to branch 'main'
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 5 行（[claude] のほか 3 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout に「切り替えました」が混ざる → 合う
+    確認: stdout に HEAD is now at が混ざる → 合う
+  判定 U05: 合う
+

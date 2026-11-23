@@ -1,0 +1,17 @@
+== U17 同じファイルを置いた。共有リポの .gitignore に無い（ブランチ noignore）
+  期待: 「ローカル変更があります」と ?? custom.env・?? option-settings.ps1 で止まる（1）。ファイルは残る
+  $ & start_claude_code.ps1 -Branch noignore
+    2| .claude/ にローカル変更があります。更新を中止しました:
+    2| ?? custom.env
+    2| ?? option-settings.ps1
+    2| git -C .claude status で中身を確かめてください。覚えのないものは消さずに、メンテナーへ相談してください。
+    → 終了コード 1 ／ stdout 0 行（[claude] のほか 0 行）／ 部品の読み込み 0 回 ／ claude の代わりの起動 0 回
+    確認: 終了コード 1 → 合う
+    確認: stdout は空 → 合う
+    確認: 既存の処理は走らない（部品を読まない） → 合う
+    確認: claude を起こさない → 合う
+    確認: ?? custom.env → 合う
+    確認: ?? option-settings.ps1 → 合う
+    確認: custom.env は残る → 合う
+  判定 U17: 合う
+

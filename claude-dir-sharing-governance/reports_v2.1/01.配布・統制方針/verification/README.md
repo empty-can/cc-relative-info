@@ -83,7 +83,7 @@ stream-json そのものには、文脈に足したものの記録は出ない�
 
 - `switch-fail.sh`・`ffonly-test.sh`・`nestclone-localfile.sh`・`nestclone-trust-noninteractive.sh`・`nestclone-localsettings.sh`（足場は `$VERIF_ROOT/nclocal`・`nclocal-track`）・`maintain-move-asset.sh`
 - `maintain-scenes.sh`・`maintain-controls.sh`・`maintain-remedy.sh`（どれも場面ごとに `maintain-setup.sh` を呼んで、別の名前の足場を作る）
-- `launcher-states.sh`（足場は `$VERIF_ROOT/launcher-<シェル>-bom<0|1>`。**引数に `launcher-example-check.ps1` を渡す CHK 版も足場の中の名前が通常版と同じなので、通常版と CHK 版は `VERIF_ROOT` を分ける**。同じ `VERIF_ROOT` で続けて流すと上書きされる）・`launcher-remedy.sh`（足場は `$VERIF_ROOT/lremedy-<シェル>`）・`migrate-submodule.sh`（足場は `$VERIF_ROOT/migrate`）・`migrate-local-edit.sh`（足場は `$VERIF_ROOT/migrate-local-edit`）
+- `launcher-states.sh`（足場は `$VERIF_ROOT/launcher-<シェル>-bom<0|1>`。**引数に `launcher-example-check.ps1` を渡す CHK 版も足場の中の名前が通常版と同じなので、通常版と CHK 版は `VERIF_ROOT` を分ける**。同じ `VERIF_ROOT` で続けて流すと上書きされる）・`launcher-remedy.sh`（足場は `$VERIF_ROOT/lremedy-<シェル>`）・`launcher-integrated.sh`（足場は `$VERIF_ROOT/integrated-<シェル>-bom<0|1>`）・`migrate-submodule.sh`（足場は `$VERIF_ROOT/migrate`）・`migrate-local-edit.sh`（足場は `$VERIF_ROOT/migrate-local-edit`）
 - `lib-guard-check.sh`（足場は `VERIF_GUARD_DIR`。自分で作って終わりに消す。`VERIF_ROOT` は使わない）
 
 `maintain-scenes.sh`・`maintain-remedy.sh` は、引数に場面の名前（各スクリプトの `ALL`）を渡すと、その場面だけを流す。全場面を 1 本で流すと長い（`maintain-remedy.sh` は 20 分を超える）ので、場面の名前で分けて、別の `VERIF_ROOT` で流してよい（各場面は自分の足場を作り直すので、分けても結果は同じ）。**流している間は、そのスクリプトのファイルを書き換えない**（bash は実行中にファイルを読み進めるので、書き換えると、流れている実行が途中から別の行を読んで壊れる）。
@@ -113,6 +113,7 @@ stream-json そのものには、文脈に足したものの記録は出ない�
    - `maintain-scenes.sh`（引数なしで 26 の名前の全部）・`maintain-remedy.sh`（引数なしで 62 の名前の全部）。場面の名前の引数で分けて流してもよい
    - `launcher-states.sh`: `LSHELL=pwsh LBOM=0`・`LSHELL=powershell LBOM=1`・`LSHELL=powershell LBOM=0`（BOM0-5.1）の 3 通り。CHK は、引数に `launcher-example-check.ps1` の絶対パスを渡して、`LSHELL=pwsh`・`LSHELL=powershell LBOM=1` の 2 通り（足場名は通常版と分ける）
    - `launcher-remedy.sh`: `LSHELL=pwsh`・`LSHELL=powershell` の 2 通り
+   - `launcher-integrated.sh`: `LSHELL=pwsh LBOM=0`・`LSHELL=powershell LBOM=1` の 2 通り（2026-11-24 に足した。場面の表 §4-2。2026-11-23 の最後の流し直しには入っていない）
 3. 入れ子クローンの連鎖（同じ足場名で、この順に）: `nestclone-setup.sh` → `nestclone-branch.sh` → `nestclone-branch2.sh` → `nestclone-updaterefs.sh`
 4. 足場の検査（`lib.sh` の `verif_guard_tmp` ほか）の場面。`lib.sh` を読み込むだけの 1 場面を、`VERIF_ROOT` を変えて 19 通り流す（`C:\tmp` の下の通る形 4・外 5・`C:\tmp` そのもの 4・`..` と `.` 3・リンク 2・未設定 1）。スクリプトは `lib-guard-check.sh`。足場は自分で作って終わりに消すので、ほかのスクリプトと流し方が違う（`VERIF_ROOT` は付けなくてよい。付けても使わない。足場は先に作らない。既にあると終了コード 2 で止まる）:
 
@@ -138,9 +139,10 @@ stream-json そのものには、文脈に足したものの記録は出ない�
 | `ffonly-test.sh` | 8 | `launcher-remedy.sh` pwsh | 235 |
 | `nestclone-localfile.sh` | 32 | 同 5.1 | 155 |
 | `nestclone-setup.sh` → `branch` → `branch2` → `updaterefs` | 2・3・8・8 | `migrate-submodule.sh`・`migrate-local-edit.sh` | 29・15 |
-| `lib-guard-check.sh`（19 場面） | 4 | | |
+| `lib-guard-check.sh`（19 場面） | 4 | `launcher-integrated.sh` pwsh・BOM なし | 72 |
+| | | 同 5.1・BOM あり | 61 |
 
-秒の合計は約 3,500 秒（約 58 分）。全部を並べて流した壁時計は約 24 分（いちばん長い `maintain-remedy.sh` が律速）。`lib-guard-check.sh` の 4 秒は、最後の流し直しとは別の時に、ほかと並べずに 2 回続けて流したもの（2 回とも 4 秒。合計には入れていない）。
+秒の合計は約 3,500 秒（約 58 分）。全部を並べて流した壁時計は約 24 分（いちばん長い `maintain-remedy.sh` が律速）。`lib-guard-check.sh` の 4 秒は、最後の流し直しとは別の時に、ほかと並べずに 2 回続けて流したもの（2 回とも 4 秒。合計には入れていない）。`launcher-integrated.sh` の 72・61 秒は、2026-11-24 に 2 本を並べて流した 1 回目（2 回目は 73・64 秒。合計には入れていない）。
 
 **§8 の `claude -p` を使うスクリプト**（`nestclone-run.sh`・`nestclone-worktree.sh`・`nestclone-localsettings.sh`・`nestclone-trust-noninteractive.sh`・`trigger-matrix.sh`・`trigger-adddir.sh`）は、足場の検査（`C:\tmp`）と `verif_show` の直しを入れた後の `lib.sh` では流していない。場面の表 §8 の値は 2026-11-21 の実測（CLI 2.1.330）で、`verif_show` の欠陥（2026-11-22 02:45 のコミットから）より前のものである。
 
@@ -171,6 +173,8 @@ stream-json そのものには、文脈に足したものの記録は出ない�
 | `launcher-example-check.ps1` | ランチャー例に、`switch` の前に「指定のブランチが共有リポにあるか（大文字小文字も区別して）と、手元の旧い名前と衝突しないか」を確かめる検査（3-a'）を足した版。本紙 §5-6 の選択肢 | §5-6 |
 | `launcher-states.sh [出どころ]` | ランチャー例を、`$SharedUrl` と末尾の `claude @ClaudeArgs` の 2 行だけ差し替えて（`claude` の代わりに、受け取った引数を 1 個ずつ表示する）、状態ごとに通す。状態は C1〜C18（初回の clone・空や非空の `.claude`・ローカル変更・未追跡のファイル・存在しないブランチ・fetch の失敗・force-push の後・リモートで消えたブランチ・大文字小文字・detached HEAD・サブディレクトリからの起動）、A1〜A7（`claude` へ渡す引数）、N1〜N14（`-Branch` の書き間違い・大文字小文字・`index.lock`・`.claude` がファイル・名前の改名・二重引用符と空の引数・実行ポリシー）。`LSHELL=pwsh\|powershell` でシェル（PowerShell 7 か Windows PowerShell 5.1）、`LBOM=0\|1` で BOM の有無を選ぶ。出どころの既定は `launcher-example.ps1` で、本紙（`.md`）を渡すとコードブロックを抜き出して使う。`launcher-example-check.ps1` も渡せる。`claude` は起動しない | §5-6 |
 | `launcher-remedy.sh [場面...]` | 本紙 §7-4 の「ランチャーが止まったとき」の表と §7-3 の対処を、止める → 書いてある対処（PowerShell で移す・消す・写す）→ もう一度起動、の順で通す。場面は T01〜T18（表の行ごと。`agent-memory/`・`worktrees/` を外へ移して戻す、戻す先が作り直されていたとき、`index.lock` を消す、実行ポリシーの (b)・(c) の形、BOM を付けて配り直す、など）と M73（通常のディレクトリから移った作業リポジトリで、`git checkout -- .claude` で戻してから pull）。ランチャーは `launcher-states.sh` と同じく 2 行だけ差し替え、BOM を付ける。`LSHELL=pwsh\|powershell` でシェルを選ぶ。`claude` は起動しない | §5-6、§7-3、§7-4 |
+| `launcher-integrated-example.ps1` | 既存のランチャー（`start_claude_code.ps1`）の先頭で同期の部分を通す、統合の形の例（2026-11-24。決定 A4・A5）。同期の部分は `launcher-example.ps1` の L4〜L77 を 1 字も変えずに入れ、前後の 2 行（`. {` と `} @args 3>&1 6>&1 \| ForEach-Object {…}`）で包んで、出力を stderr へ回す。後ろの既存の処理は小さい代役（本物との対応はファイルのコメント）で、`$args` の代わりに `$ClaudeArgs` を使う。UTF-8・BOM なし・LF で置いてある | §5-6 |
+| `launcher-integrated.sh` | 統合の例を、`$SharedUrl` と `& claude @argsArray @ClaudeArgs` の 2 行だけ差し替えて（`claude` の代わりに、受け取った引数と状態を stdout に出す python。終了コードは `VF_CLAUDE_RC`）、状態ごとに通す。stdout と stderr を分けて取り、stdout に `claude` の出力のほかが混ざるかを数える。場面は U01〜U22（同期の部分が例の L4〜L77 とバイトで同じか、初回、stdout、引数、同期が止まるとき既存の処理が走らないか、`claude` の終了コード、fetch の失敗、`custom.env`・`option-settings.ps1` が入れ子クローンの中にあるとき、部品の無いブランチ、サブディレクトリ、日本語の件名。対照として、包まずに入れた形・別のファイルにして dot-source した形・`Set-StrictMode` の後に置いた形）。共有リポの部品は、スクリプトが書く代役で、本物は使わない。場面ごとに「確認」の行と判定を出し、末尾の SUMMARY に数をまとめる。`LSHELL`・`LBOM` は `launcher-states.sh` と同じ。`claude` は起動しない | §5-6 |
 | `maintain-setup.sh [名前]` | **足場**: 共有リポ（bare）に `main` → `java/base` → {`java/design`・`java/ut`} と `main` → `python/base` → `python/coding` の 2 系列を置き、全ブランチをローカルに持つメンテナーのクローン `m`・`m2` を作る。その後に PR のマージに当たる操作で origin の `main` だけを進める（`m`・`m2` のローカルの `main` は古いまま）。足場は `$VERIF_ROOT/<名前>`（既定 `maintain`） | §5-4 |
 | `maintain-steady.sh` | 本紙 §5-4 の定常手順（①〜④。③ の後で入力を待つ）そのもの。入力を待つ前に、push するブランチと `main` のこのクローンでの先頭を控え、push の直前に比べる（1 つでも動いていれば、1 本も push せずに止まる）。③' の案内の前に、載せ直しでブランチから消えるファイル（① の値と比べる）を、あるときだけ、消えるブランチと「`BRANCHES` のどのブランチにも残らない」かとともに一覧にする（止めはしない。名前に空白や日本語があってもそのまま出す）。プレースホルダ（`REPO`・`URL`）のままで、単独では実行しない（`maintain-scenes.sh` が 2 行だけ差し替えて使う） | §5-4 |
 | `maintain-middle.sh` | 中間ブランチ（土台）だけを更新したときの手順。`main` を含むかは検査しない（`main` も進んでいるときは、この手順の後に定常手順を実行する）。入力を待つ間に土台と子が動いていないかを、push の直前に比べる。③' の案内は、`y` 以外で終えた後にもう一度実行する前に、子を origin の値へ戻すコマンドを出す（載せ直した子が手元に残り、そのままもう一度実行すると ① で止まるため。R-MN）。プレースホルダのまま | §5-4 |

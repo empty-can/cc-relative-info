@@ -1,0 +1,19 @@
+== U07 -File で呼ぶ（A6 と同じ形）
+  期待: java/design で起動（0）し、<-c> <--resume> <abc> が渡る
+  $ pwsh -File start_claude_code.ps1 -Branch java/design -c --resume abc
+    1| [claude] 引数 3 個: <-c> <--resume> <abc>
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-pwsh-1/integrated-pwsh-bom0/cases/u07 | .claude=java/design | 先頭=java/design | setup=1 | custom=- |
+    2| Switched to a new branch 'java/design'
+    2| branch 'java/design' set up to track 'origin/java/design'.
+    2| .claude/ のブランチを切り替えました: main → java/design
+    2| HEAD is now at c825cd2 java/design
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout は [claude] の行だけ → 合う
+    確認: 部品を読み込んだ → 合う
+    確認: claude を 1 回起こした → 合う
+    確認: <-c> <--resume> <abc> → 合う
+    確認: .claude は java/design → 合う
+  判定 U07: 合う
+

@@ -1,0 +1,16 @@
+== U20 対照 D（同期の部分を別のファイルにして dot-source。印の確かめなし）・U10 と同じ状態
+  期待: 同期の部分は「ローカル変更があります」を出すが、中の exit 1 は別のファイルだけを終え、既存の処理が続いて claude を起こす（0）
+  $ & start_claude_code.ps1 
+    1| [claude] 引数 0 個: 
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-ps51-1/integrated-powershell-bom1/cases/u20 | .claude=main | 先頭=main 日本語の件名 | setup=1 | custom=- |
+    2| .claude/ にローカル変更があります。更新を中止しました:
+    2|  M CLAUDE.md
+    2| git -C .claude status で中身を確かめてください。覚えのないものは消さずに、メンテナーへ相談してください。
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 中断の文は出る → 合う
+    確認: それでも部品を読み込む → 合う
+    確認: それでも claude を起こす → 合う
+    確認: 終了コード 0 → 合う
+  判定 U20: 合う
+

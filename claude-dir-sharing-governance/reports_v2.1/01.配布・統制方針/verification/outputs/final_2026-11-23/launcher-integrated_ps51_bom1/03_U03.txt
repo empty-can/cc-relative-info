@@ -1,0 +1,20 @@
+== U03 初回（-Branch java/design -c）
+  期待: clone して java/design で起動（0）。claude へは -c だけが渡る
+  $ & start_claude_code.ps1 -Branch java/design -c
+    1| [claude] 引数 1 個: <-c>
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-ps51-1/integrated-powershell-bom1/cases/u03 | .claude=java/design | 先頭=java/design | setup=1 | custom=- |
+    2| Cloning into 'C:\tmp\v21-vf\li-ps51-1\integrated-powershell-bom1\cases\u03\.claude'...
+    2| done.
+    2| Already on 'java/design'
+    2| Your branch is up to date with 'origin/java/design'.
+    2| HEAD is now at eb332fd java/design
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout は [claude] の行だけ → 合う
+    確認: 部品を読み込んだ → 合う
+    確認: claude を 1 回起こした → 合う
+    確認: 引数は <-c> → 合う
+    確認: .claude は java/design → 合う
+  判定 U03: 合う
+

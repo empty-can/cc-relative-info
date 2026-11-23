@@ -1,0 +1,15 @@
+== U13 初回・存在しないブランチ（C3 と同じ。clone の失敗）
+  期待: clone に失敗して止まる（1）。.claude は作られない。既存の処理は走らない
+  $ & start_claude_code.ps1 -Branch no/such
+    2| Cloning into 'C:\tmp\v21-vf\li-ps51-1\integrated-powershell-bom1\cases\u13\.claude'...
+    2| fatal: Remote branch no/such not found in upstream origin
+    2| clone に失敗しました。中断します。
+    → 終了コード 1 ／ stdout 0 行（[claude] のほか 0 行）／ 部品の読み込み 0 回 ／ claude の代わりの起動 0 回
+    確認: 終了コード 1 → 合う
+    確認: stdout は空 → 合う
+    確認: 既存の処理は走らない（部品を読まない） → 合う
+    確認: claude を起こさない → 合う
+    確認: 中断の文 → 合う
+    確認: .claude は無い → 合う
+  判定 U13: 合う
+

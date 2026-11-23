@@ -1,0 +1,36 @@
+== U16 custom.env・option-settings.ps1 を置いた。共有リポの .gitignore にある
+  期待: 止まらずに起動（0・0）。2 つのファイルは残り、custom.env の値と option-settings の起動オプションが届く。プロンプトだけのときは -- が補われる
+  $ & start_claude_code.ps1 -Branch java/design
+    1| [claude] 引数 2 個: <--model> <sonnet>
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-pwsh-1/integrated-pwsh-bom0/cases/u16 | .claude=java/design | 先頭=java/design | setup=1 | custom=from-custom-env |
+    2| Switched to a new branch 'java/design'
+    2| branch 'java/design' set up to track 'origin/java/design'.
+    2| .claude/ のブランチを切り替えました: main → java/design
+    2| HEAD is now at c825cd2 java/design
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout は [claude] の行だけ → 合う
+    確認: 部品を読み込んだ → 合う
+    確認: claude を 1 回起こした → 合う
+    確認: <--model> <sonnet> → 合う
+    確認: custom.env の値が届く → 合う
+    確認: .claude は java/design → 合う
+  $ & start_claude_code.ps1 'hello world'
+    1| [claude] 引数 4 個: <--model> <sonnet> <--> <hello world>
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-pwsh-1/integrated-pwsh-bom0/cases/u16 | .claude=main | 先頭=main | setup=1 | custom=from-custom-env |
+    2| Switched to branch 'main'
+    2| Your branch is up to date with 'origin/main'.
+    2| .claude/ のブランチを切り替えました: java/design → main
+    2| HEAD is now at f96dab3 main
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout は [claude] の行だけ → 合う
+    確認: 部品を読み込んだ → 合う
+    確認: claude を 1 回起こした → 合う
+    確認: -- が補われる → 合う
+    確認: custom.env は残る → 合う
+    確認: option-settings.ps1 は残る → 合う
+  判定 U16: 合う
+

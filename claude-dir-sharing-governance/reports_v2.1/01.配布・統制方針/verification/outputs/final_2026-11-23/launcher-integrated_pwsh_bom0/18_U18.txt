@@ -1,0 +1,17 @@
+== U18 部品（launcher\）が無いブランチ（noparts）
+  期待: 同期は通る（「切り替えました」）が、部品が無いので止まる（1）。claude を起こさない
+  $ & start_claude_code.ps1 -Branch noparts
+    2| Switched to a new branch 'noparts'
+    2| branch 'noparts' set up to track 'origin/noparts'.
+    2| .claude/ のブランチを切り替えました: main → noparts
+    2| HEAD is now at a98b706 noparts
+    2| C:\tmp\v21-vf\li-pwsh-1\integrated-pwsh-bom0\cases\u18\.claude\launcher\setup-environment.ps1 が見つかりません。
+    2| .claude/ が共有リポのクローンでないか、指定したブランチに部品（launcher\）が無い可能性があります。
+    → 終了コード 1 ／ stdout 0 行（[claude] のほか 0 行）／ 部品の読み込み 0 回 ／ claude の代わりの起動 0 回
+    確認: 終了コード 1 → 合う
+    確認: stdout は空 → 合う
+    確認: claude を起こさない → 合う
+    確認: 同期は通った → 合う
+    確認: 部品が無い文 → 合う
+  判定 U18: 合う
+

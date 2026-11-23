@@ -1,0 +1,20 @@
+== U12 リモートで消されたブランチ（C14 と同じ。reset の失敗）
+  期待: reset --hard に失敗して止まる（1）。既存の処理は走らない
+  $ & start_claude_code.ps1 -Branch gone
+    2| From C:/tmp/v21-vf/li-ps51-1/integrated-powershell-bom1/shared
+    2|  - [deleted]         (none)     -> origin/gone
+    2| Already on 'gone'
+    2| Your branch is based on 'origin/gone', but the upstream is gone.
+    2|   (use "git branch --unset-upstream" to fixup)
+    2| fatal: ambiguous argument 'origin/gone': unknown revision or path not in the working tree.
+    2| Use '--' to separate paths from revisions, like this:
+    2| 'git <command> [<revision>...] -- [<file>...]'
+    2| reset --hard に失敗しました。中断します（origin/gone が無いときは、リモートでブランチが消された可能性があります）。
+    → 終了コード 1 ／ stdout 0 行（[claude] のほか 0 行）／ 部品の読み込み 0 回 ／ claude の代わりの起動 0 回
+    確認: 終了コード 1 → 合う
+    確認: stdout は空 → 合う
+    確認: 既存の処理は走らない（部品を読まない） → 合う
+    確認: claude を起こさない → 合う
+    確認: 中断の文 → 合う
+  判定 U12: 合う
+

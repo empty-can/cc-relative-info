@@ -1,0 +1,71 @@
+== U21 形 S（同期の部分を Set-StrictMode・$ErrorActionPreference='Stop' の後に置く）で U02・U04・U15・U11・U10 と同じ状態
+  期待: P と同じ: 0・0・0（警告）・1・1。stdout は [claude] の行だけか空
+  $ & start_claude_code.ps1 
+    1| [claude] 引数 0 個: 
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-pwsh-1/integrated-pwsh-bom0/cases/u21a | .claude=main | 先頭=main 日本語の件名 | setup=1 | custom=- |
+    2| Cloning into 'C:\tmp\v21-vf\li-pwsh-1\integrated-pwsh-bom0\cases\u21a\.claude'...
+    2| done.
+    2| Already on 'main'
+    2| Your branch is up to date with 'origin/main'.
+    2| HEAD is now at 1f54bfa main 日本語の件名
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout は [claude] の行だけ → 合う
+    確認: 部品を読み込んだ → 合う
+    確認: claude を 1 回起こした → 合う
+  $ & start_claude_code.ps1 
+    1| [claude] 引数 0 個: 
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-pwsh-1/integrated-pwsh-bom0/cases/u21b | .claude=main | 先頭=main 日本語の件名 | setup=1 | custom=- |
+    2| Switched to branch 'main'
+    2| Your branch is up to date with 'origin/main'.
+    2| .claude/ のブランチを切り替えました: java/design → main
+    2| HEAD is now at 1f54bfa main 日本語の件名
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout は [claude] の行だけ → 合う
+    確認: 部品を読み込んだ → 合う
+    確認: claude を 1 回起こした → 合う
+    確認: 「切り替えました」は stderr → 合う
+  $ & start_claude_code.ps1 -Branch java/base
+    1| [claude] 引数 0 個: 
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-pwsh-1/integrated-pwsh-bom0/cases/u21c | .claude=java/base | 先頭=java/base | setup=1 | custom=- |
+    2| fatal: 'C:/tmp/v21-vf/li-pwsh-1/integrated-pwsh-bom0/broken.git' does not appear to be a git repository
+    2| fatal: Could not read from remote repository.
+    2| 
+    2| Please make sure you have the correct access rights
+    2| and the repository exists.
+    2| 警告: fetch に失敗しました。手元にある内容で起動します（最新でない可能性があります）。
+    2| Switched to a new branch 'java/base'
+    2| branch 'java/base' set up to track 'origin/java/base'.
+    2| .claude/ のブランチを切り替えました: main → java/base
+    2| HEAD is now at 559768b java/base
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout は [claude] の行だけ → 合う
+    確認: 部品を読み込んだ → 合う
+    確認: claude を 1 回起こした → 合う
+    確認: 警告は stderr → 合う
+  $ & start_claude_code.ps1 -Branch no/such
+    2| fatal: invalid reference: no/such
+    2| ブランチ 'no/such' への切替に失敗しました。中断します。
+    → 終了コード 1 ／ stdout 0 行（[claude] のほか 0 行）／ 部品の読み込み 0 回 ／ claude の代わりの起動 0 回
+    確認: 終了コード 1 → 合う
+    確認: stdout は空 → 合う
+    確認: 既存の処理は走らない（部品を読まない） → 合う
+    確認: claude を起こさない → 合う
+    確認: 中断の文 → 合う
+  $ & start_claude_code.ps1 
+    2| .claude/ にローカル変更があります。更新を中止しました:
+    2|  M CLAUDE.md
+    2| git -C .claude status で中身を確かめてください。覚えのないものは消さずに、メンテナーへ相談してください。
+    → 終了コード 1 ／ stdout 0 行（[claude] のほか 0 行）／ 部品の読み込み 0 回 ／ claude の代わりの起動 0 回
+    確認: 終了コード 1 → 合う
+    確認: stdout は空 → 合う
+    確認: 既存の処理は走らない（部品を読まない） → 合う
+    確認: claude を起こさない → 合う
+    確認: 中断の文 → 合う
+  判定 U21: 合う
+

@@ -1,0 +1,18 @@
+== U22 コミットの件名が日本語（-File で呼ぶ。OutputEncoding を設定しない）
+  期待: 起動（0）。stdout は [claude] の行だけ。stderr の HEAD is now at の行の件名が化けるかは参考（同期の部分の git の stdout は、パイプラインを通るので PowerShell が文字を読み直す）
+  $ pwsh -File start_claude_code.ps1 
+    1| [claude] 引数 0 個: 
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-pwsh-1/integrated-pwsh-bom0/cases/u22 | .claude=main | 先頭=main 日本語の件名 | setup=1 | custom=- |
+    2| Already on 'main'
+    2| Your branch is up to date with 'origin/main'.
+    2| HEAD is now at 1f54bfa main 日本語の件名
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout は [claude] の行だけ → 合う
+    確認: 部品を読み込んだ → 合う
+    確認: claude を 1 回起こした → 合う
+    参考: stderr の HEAD is now at の行: HEAD is now at 1f54bfa main 日本語の件名 ／ 件名がそのまま出たか: そのまま
+    参考: stdout の 先頭= の件名: そのまま
+  判定 U22: 合う
+

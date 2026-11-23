@@ -1,0 +1,17 @@
+== U08 二重引用符を含む値と空の値（N13 と同じ形。caller.ps1 から呼ぶ）
+  期待: 起動（0）。pwsh は 4 個（<-p> <say "hi" now> <--x> <>）。5.1 は二重引用符が消え、空の引数が落ちて 3 個（N13 と同じ）
+  caller.ps1: & "$PSScriptRoot\start_claude_code.ps1" -p 'say "hi" now' --x ''
+    1| [claude] 引数 4 個: <-p> <say "hi" now> <--x> <>
+    1| [claude] 状態: cwd=C:/tmp/v21-vf/li-pwsh-1/integrated-pwsh-bom0/cases/u08 | .claude=main | 先頭=main | setup=1 | custom=- |
+    2| Already on 'main'
+    2| Your branch is up to date with 'origin/main'.
+    2| HEAD is now at f96dab3 main
+    2| 警告: stand-in setup-environment loaded
+    → 終了コード 0 ／ stdout 2 行（[claude] のほか 0 行）／ 部品の読み込み 1 回 ／ claude の代わりの起動 1 回
+    確認: 終了コード 0 → 合う
+    確認: stdout は [claude] の行だけ → 合う
+    確認: 部品を読み込んだ → 合う
+    確認: claude を 1 回起こした → 合う
+    確認: 4 個 → 合う
+  判定 U08: 合う
+
