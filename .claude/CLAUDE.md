@@ -50,7 +50,7 @@
 | `generate-llms-txt` | `/generate-llms-txt [--target <path_or_url>] [--base-url <url>] [--output <dir>] [--extract-sigs]` | ローカルリポジトリまたは GitHub URL から `llms.txt` / `llms-full.txt` を自動生成。ドキュメント抽出（Type A）＋ソースシグネチャ抽出（Type C）に対応。blockquote・description は LLM が自動生成 |
 | `update-official-doc-summary` | `/update-official-doc-summary [--from <commit>]`（`disable-model-invocation: true`） | Claude Code 公式ドキュメント（`llms.txt` / `llms-full.txt`）の更新差分を人間向け changelog / リリースノート風 Markdown として生成。詳細版（LLM 生成）+ ライト版（`derive_light.py` で機械抽出、ハイライト/新規追加/大幅更新の見出しを詳細版アンカーへ自動リンク化）の 2 ファイル方式。出力先 `LLMs/official-doc-update-summary/claude-code-docs/`、旧版は `archives/<YYYY-MM-DD>/` へ退避 |
 | `check-model` | `/check-model [作業内容の説明]`（モデル発動型。`UserPromptSubmit` の hook の案内からも呼ばれる） | 現セッションのモデルが作業内容に対して過剰・不足でないかを評価し、不適合なら推奨モデルへの切替を提案する |
-| `cross-review` | `/cross-review <対象の文書のパス>` で始め、`/cross-review <台帳のパス>` で再開（`disable-model-invocation: true`） | 文書のクロスレビューを、構成の確認から 1.0 版（作業指示者の判断）まで段階 0〜6 で進める。メインのセッションが主担当になり、レビュー・反映・差分の点検・定型の作業は担当の 6 体（`agents/cross-review-*.md`）に任せ、止まる所で作業指示者に伺う。進行は台帳に残し、圧縮・再起動の後も再開できる |
+| `cross-review` | `/cross-review <対象の文書のパス>` で始め、`/cross-review <台帳のパス>` で再開（モデルからも起動できる。起動してよいのは作業指示者が開始・再開を指示したときか、合意した進行でその段階に来たときだけ） | 文書のクロスレビューを、構成の確認から 1.0 版（作業指示者の判断）まで段階 0〜6 で進める。メインのセッションが主担当になり、レビュー・反映・差分の点検・定型の作業は担当の 6 体（`agents/cross-review-*.md`）に任せ、止まる所で作業指示者に伺う。進行は台帳に残し、圧縮・再起動の後も再開できる |
 
 **Skill 追加は二段階フロー**: `/request-new-skill` → ユーザーが `skill-request-form.md` 記入 → `/review-skill-request` → 確認事項クリアで実装着手。
 

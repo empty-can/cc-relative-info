@@ -1,7 +1,6 @@
 ---
 name: cross-review
-description: 文書のクロスレビューを、構成の確認から 1.0 版（作業指示者の判断）まで進める。観点別のレビューア・反映の担当・差分の点検の担当・定型の作業の担当のサブエージェントを起動し、止まる所で作業指示者に伺う。メインのセッションで /cross-review として明示的に呼ぶ。
-disable-model-invocation: true
+description: 文書のクロスレビューを、構成の確認から 1.0 版（作業指示者の判断）まで進める。観点別のレビューア・反映の担当・差分の点検の担当・定型の作業の担当のサブエージェントを起動し、止まる所で作業指示者に伺う。メインのセッションで動かす（担当のサブエージェントからは呼ばない）。起動してよいのは、作業指示者がクロスレビューの開始・再開を指示したとき、または作業指示者と合意した進行でクロスレビューの段階に来たときだけ。ふつうの「レビューして」「見直して」という依頼では起動しない。
 argument-hint: "[台帳のパス、または対象の文書のパス]"
 allowed-tools: Agent(cross-review-logic-reviewer), Agent(cross-review-practicality-reviewer), Agent(cross-review-reader-reviewer), Agent(cross-review-reviser), Agent(cross-review-diff-checker), Agent(cross-review-clerk), SendMessage, Read, Write, Edit, Grep, Glob, Bash(python -I -X utf8 .claude/skills/cross-review/scripts/*), Bash(git -C * diff *), Bash(git -C * show *), Bash(git -C * log *), Bash(git -C * status *)
 ---
